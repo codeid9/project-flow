@@ -4,7 +4,15 @@ import Task from "../model/task.model.js";
 
 const createTask = async (req, res) => {
   try {
-    const { title, projectId } = req.body;
+    const { title, projectId, dueDate } = req.body;
+
+    const parseDate = dueDate ? new Date(dueDate) : null;
+    if (dueDate && isNaN(parseDate.getDate())) {
+      return res.status(400).json({
+        message: "Ivalid due date",
+      });
+    }
+
     if (!title?.trim()) return res.status(400).json({ message: "Title is required!" });
     if (!mongoose.isValidObjectId(projectId)) return res.status(400).json({ message: "Invalid project Id!" });
 
@@ -14,7 +22,7 @@ const createTask = async (req, res) => {
     if (project.owner.toString() !== req.user.userId)
       return res.status(403).json({ message: "Not Authrized for this project!" });
 
-    const task = await Task.create({ title, project: projectId });
+    const task = await Task.create({ title, project: projectId, dueDate: parseDate });
     res.status(201).json({ message: "Task created.", task });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -39,30 +47,38 @@ const getTasks = async (req, res) => {
 const updateTask = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, status } = req.body;
+    const { title, status, dueDate } = req.body;
     if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid taskId" });
 
-    const updateDate = {};
+    const updateData = {};
 
     if (title !== undefined) {
       if (!title.trim()) {
         return res.status(400).json({ message: "title is required!" });
       }
-      updateDate.title = title.trim();
+      updateData.title = title.trim();
     }
 
     if (status !== undefined) {
       if (!["todo", "in-progress", "done"].includes(status)) {
         return res.status(400).json({ message: "Invalid task status." });
       }
-      updateDate.status = status;
+      updateData.status = status;
     }
 
-    if (Object.keys(updateDate).leght === 0) {
+    const parseDate = dueDate ? new Date(dueDate) : null;
+
+    if (dueDate && isNaN(parseDate.getDate())) {
+      return res.status(400).json({ message: "Invalid deu date." });
+    } else {
+      updateData.dueDate = parseDate;
+    }
+
+    if (Object.keys(updateData).length === 0) {
       return res.status(400).json({ message: "No fields provided to update!" });
     }
 
-    const task = await Task.findByIdAndUpdate(id, updateDate, { new: true, runValidators: true });
+    const task = await Task.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
     if (!task) {
       return res.status(404).json({ message: "Task not found!" });
     }

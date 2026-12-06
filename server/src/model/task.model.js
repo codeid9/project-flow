@@ -16,6 +16,10 @@ const taskSchema = new mongoose.Schema(
       ref: "Project",
       required: true,
     },
+    dueDate: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );
