@@ -4,17 +4,18 @@ import Task from "../model/task.model.js";
 
 const createTask = async (req, res) => {
   try {
-    const { title, projectId, dueDate } = req.body;
+    const { title, status, dueDate, projectId } = req.body;
+    if (!title?.trim()) return res.status(400).json({ message: "Title is required!" });
+    if (!mongoose.isValidObjectId(projectId)) return res.status(400).json({ message: "Invalid project Id!" });
+
+    if (!["todo", "in-progress", "done"].includes(status)) {
+      status = "todo";
+    }
 
     const parseDate = dueDate ? new Date(dueDate) : null;
     if (dueDate && isNaN(parseDate.getDate())) {
-      return res.status(400).json({
-        message: "Ivalid due date",
-      });
+      return res.status(400).json({ message: "Invalid due date" });
     }
-
-    if (!title?.trim()) return res.status(400).json({ message: "Title is required!" });
-    if (!mongoose.isValidObjectId(projectId)) return res.status(400).json({ message: "Invalid project Id!" });
 
     const project = await Project.findById(projectId);
     if (!project) return res.status(404).json({ message: "Project not found!" });
@@ -22,7 +23,7 @@ const createTask = async (req, res) => {
     if (project.owner.toString() !== req.user.userId)
       return res.status(403).json({ message: "Not Authrized for this project!" });
 
-    const task = await Task.create({ title, project: projectId, dueDate: parseDate });
+    const task = await Task.create({ title, project: projectId, status, dueDate: parseDate });
     res.status(201).json({ message: "Task created.", task });
   } catch (error) {
     res.status(500).json({ message: error.message });

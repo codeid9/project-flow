@@ -50,6 +50,6 @@
     @apply bg-violet-500 hover:bg-violet-600 hover:shadow-lg py-2 px-4 rounded-sm text-white cursor-pointer;
   }
   .form-input {
-    @apply p-2 border border-violet-200 rounded outline-none focus:border-violet-400 text-violet-800 focus:shadow-lg w-full;
+    @apply p-2 border border-violet-200 rounded outline-none cursor-pointer focus:border-violet-400 text-violet-800 focus:shadow-lg w-full;
   }
 }
