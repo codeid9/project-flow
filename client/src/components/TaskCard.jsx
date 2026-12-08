@@ -5,7 +5,7 @@ import TaskModal from "./TaskModal";
 import { useState } from "react";
 
 function TaskCard({ taskData, ondeletetask, onupdate }) {
-  const { _id, title, status, dueDate } = taskData;
+  const { _id, title, status, priority, dueDate } = taskData;
   const { token } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -31,7 +31,13 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
     <div className="p-4 border border-slate-400 rounded">
       <div className="flex items-center justify-between flex-wrap">
         <span
-          className={` rounded-full px-2 text-sm ${status === "todo" ? "bg-violet-100 text-violet-900" : status === "done" ? "bg-green-200 text-green-900" : "bg-yellow-200 text-yellow-900"}`}>
+          className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${
+            status === "todo"
+              ? "bg-slate-100 text-slate-700"
+              : status === "in-progress"
+                ? "bg-blue-100 text-blue-700"
+                : "bg-emerald-100 text-emerald-700"
+          }`}>
           {status}
         </span>
 
@@ -48,12 +54,28 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
         )}
       </div>
 
-      <p className="p-2 capitalize text-xl">{title}</p>
-      {dueDate && (
+      <p className="p-2 capitalize line-clamp-2 font-semibold break-words min-h-16">{title}</p>
+      <div className="flex items-center justify-between">
         <span className="flex gap-2 text-slate-700 text-xs">
-          <FaCalendar /> Due:{dueDate?.split("T")[0]}
+          {dueDate ? (
+            <>
+              <FaCalendar /> Due:{dueDate?.split("T")[0]}
+            </>
+          ) : (
+            "No Due Date"
+          )}
         </span>
-      )}
+        <span
+          className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${
+            priority === "low"
+              ? "bg-emerald-100 text-emerald-700"
+              : priority === "medium"
+                ? "bg-amber-100 text-amber-700"
+                : "bg-rose-100 text-rose-700"
+          }`}>
+          {priority}
+        </span>
+      </div>
     </div>
   );
 }

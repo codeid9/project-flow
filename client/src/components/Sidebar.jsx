@@ -67,25 +67,23 @@ function Sidebar() {
         ${isMobileMenu ? `w-64 ${isOpen ? "left-0" : "-left-64"}` : `${isOpen ? "w-64" : "w-20"} left-0`}
       `}>
       {/* Top */}
-      <div className="flex h-16 items-center border-b px-4">
+      <div className={`flex h-16 items-center justify-center border-b px-8`}>
         <Link
           to="/"
-          className={`
-            text-xl font-bold overflow-hidden
-            transition-all duration-300
-            ${isOpen ? "px-2 opacity-100 max-w-40" : "opacity-0 max-w-0"}
-          `}>
-          Project <span className="text-violet-600">Flow</span>
+          className={`flex items-center overflow-hidden shrink-0 transition-all duration-300 ${isOpen ? "w-40 opacity-100" : "w-0 opacity-0"} `}>
+          <span className="text-xl font-bold flex gap-1 whitespace-nowrap">
+            Project <span className="text-violet-600">Flow</span>
+          </span>
         </Link>
 
         {/* Toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`
-            rounded-lg p-2
+            rounded-lg p-2 
             hover:bg-violet-100
-            hover:text-violet-950 ${isMobileMenu && !isOpen ? "-right-14 absolute bg-violet-100 shadow-md" : ""}
-            ${isOpen ? "ml-auto" : "mx-auto"}
+            hover:text-violet-950 ${isMobileMenu ? "right-8 fixed bg-violet-100 shadow-md" : "relative"}
+            
           `}>
           {isOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
         </button>
@@ -102,7 +100,8 @@ function Sidebar() {
                 flex items-center rounded-lg py-3
                 hover:bg-gray-100
                 ${isOpen ? "gap-3 px-4" : "justify-center"}
-              `}>
+              `}
+              onClick={() => setIsOpen(false)}>
               {navlink.icon}
 
               {isOpen && <span>{navlink.label}</span>}

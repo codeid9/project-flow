@@ -4,12 +4,16 @@ import Task from "../model/task.model.js";
 
 const createTask = async (req, res) => {
   try {
-    const { title, status, dueDate, projectId } = req.body;
+    const { title, status, dueDate, projectId, priority } = req.body;
     if (!title?.trim()) return res.status(400).json({ message: "Title is required!" });
     if (!mongoose.isValidObjectId(projectId)) return res.status(400).json({ message: "Invalid project Id!" });
 
     if (!["todo", "in-progress", "done"].includes(status)) {
       status = "todo";
+    }
+
+    if (!["low", "medium", "high"].includes(priority)) {
+      priority = "low";
     }
 
     const parseDate = dueDate ? new Date(dueDate) : null;
@@ -23,7 +27,7 @@ const createTask = async (req, res) => {
     if (project.owner.toString() !== req.user.userId)
       return res.status(403).json({ message: "Not Authrized for this project!" });
 
-    const task = await Task.create({ title, project: projectId, status, dueDate: parseDate });
+    const task = await Task.create({ title, project: projectId, status, priority, dueDate: parseDate });
     res.status(201).json({ message: "Task created.", task });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -48,7 +52,7 @@ const getTasks = async (req, res) => {
 const updateTask = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, status, dueDate } = req.body;
+    const { title, status, priority, dueDate } = req.body;
     if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: "Invalid taskId" });
 
     const updateData = {};
@@ -65,6 +69,13 @@ const updateTask = async (req, res) => {
         return res.status(400).json({ message: "Invalid task status." });
       }
       updateData.status = status;
+    }
+
+    if (priority !== undefined) {
+      if (!["low", "medium", "high"].includes(priority)) {
+        return res.status(400).json({ message: "Invalid task priority." });
+      }
+      updateData.priority = priority;
     }
 
     const parseDate = dueDate ? new Date(dueDate) : null;

@@ -9,7 +9,7 @@ function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) 
   const [taskData, setTaskData] = useState(
     isEdit
       ? { ...updateData, dueDate: updateData.dueDate?.split("T")[0] || "" }
-      : { title: "", status: "todo", dueDate: "" },
+      : { title: "", status: "todo", priority: "low", dueDate: "" },
   );
   const { projectId } = useParams();
 
@@ -84,6 +84,16 @@ function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) 
           <option value="in-progress">In-Progress</option>
           <option value="done">done</option>
         </select>
+
+        <select
+          className="w-full p-2 cursor-pointer outline-none text-violet-950"
+          value={taskData.priority}
+          onChange={(e) => setTaskData((prev) => ({ ...prev, priority: e.target.value }))}>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+
         <button className="btn-primary" onClick={() => (isEdit ? handleTaskUpdate(taskData) : handleCreateTask())}>
           {isEdit ? "Update" : "Create"}
         </button>

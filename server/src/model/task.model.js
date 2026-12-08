@@ -11,6 +11,12 @@ const taskSchema = new mongoose.Schema(
       enum: ["todo", "in-progress", "done"],
       default: "todo",
     },
+    priority: {
+      type: String,
+      enum: ["low", "medium", "high"],
+      default: "low",
+      required: true,
+    },
     project: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Project",

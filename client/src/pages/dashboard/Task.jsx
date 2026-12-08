@@ -4,6 +4,8 @@ import { useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import TaskModal from "../../components/TaskModal";
 import TaskCard from "../../components/TaskCard";
+import SearchBox from "../../components/SearchBox";
+import { FaFilter, FaFunnelDollar, FaPlus } from "react-icons/fa";
 
 function Task() {
   const { projectId } = useParams();
@@ -33,16 +35,23 @@ function Task() {
 
   return (
     <div>
-      <div className="flex justify-end gap-2 mt-8">
-        <button className="btn-primary" onClick={() => setIsModalOpen(!isModalOpen)}>
-          <span className="hidden sm:inline-block">Create</span> Task
+      <div className="flex justify-between gap-2 mt-8">
+        <SearchBox />
+        <button className="btn-primary flex items-center gap-2">
+          <FaFilter /> Filter
         </button>
-        {isModalOpen && (
-          <TaskModal
-            onclose={() => setIsModalOpen(false)}
-            oncreate={(task) => setTaskList((prev) => [...prev, task])}
-          />
-        )}
+        <>
+          <button className="btn-primary flex items-center gap-2" onClick={() => setIsModalOpen(!isModalOpen)}>
+            <span>Create</span>
+            <FaPlus />
+          </button>
+          {isModalOpen && (
+            <TaskModal
+              onclose={() => setIsModalOpen(false)}
+              oncreate={(task) => setTaskList((prev) => [...prev, task])}
+            />
+          )}
+        </>
       </div>
 
       {/* task list render */}
