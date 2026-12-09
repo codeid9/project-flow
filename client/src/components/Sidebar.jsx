@@ -30,11 +30,6 @@ function Sidebar() {
       icon: <FaUser size={20} />,
       path: "/dashboard/profile",
     },
-    {
-      label: "Settings",
-      icon: <FaCog size={20} />,
-      path: "/dashboard/settings",
-    },
   ];
 
   // Detect mobile/desktop
@@ -100,7 +95,7 @@ function Sidebar() {
                 hover:bg-gray-100
                 ${isOpen ? "gap-3 px-4" : "justify-center"}
               `}
-              onClick={() => setIsOpen(false)}>
+              onClick={() => isMobileMenu && setIsOpen(false)}>
               {navlink.icon}
 
               {isOpen && <span>{navlink.label}</span>}

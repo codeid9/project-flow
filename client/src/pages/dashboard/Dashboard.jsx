@@ -1,16 +1,207 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { API_URL } from "../../constants";
+import { FaFolder, FaTasks, FaCheckCircle, FaClock, FaArrowRight } from "react-icons/fa";
 
 function Dashboard() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+
+  const [projects, setProjects] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (token) {
+      fetchDashboardData();
+    }
+  }, [token]);
+
+  // Fetch dashboard data
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+
+      // Fetch projects
+      const projectRes = await fetch(`${API_URL}/project/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const projectData = await projectRes.json();
+
+      if (!projectRes.ok) {
+        throw new Error(projectData.message || "Failed to fetch projects");
+      }
+
+      setProjects(projectData);
+
+      // Fetch tasks from all projects
+      const taskResponses = await Promise.all(
+        projectData.map(async (project) => {
+          const res = await fetch(`${API_URL}/tasks/project/${project._id}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.message || "Failed to fetch tasks");
+          }
+
+          return data.tasks || [];
+        }),
+      );
+
+      const allTasks = taskResponses.flat();
+
+      setTasks(allTasks);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const completedTasks = tasks.filter((task) => task.status === "done");
+
+  const pendingTasks = tasks.filter((task) => task.status !== "done");
+
+  const recentProjects = [...projects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
+
+  const recentTasks = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+  const stats = [
+    {
+      title: "Total Projects",
+      value: projects.length,
+      icon: <FaFolder />,
+      color: "text-violet-600",
+      bg: "bg-violet-100",
+    },
+    {
+      title: "Total Tasks",
+      value: tasks.length,
+      icon: <FaTasks />,
+      color: "text-blue-600",
+      bg: "bg-blue-100",
+    },
+    {
+      title: "Completed Tasks",
+      value: completedTasks.length,
+      icon: <FaCheckCircle />,
+      color: "text-emerald-600",
+      bg: "bg-emerald-100",
+    },
+    {
+      title: "Pending Tasks",
+      value: pendingTasks.length,
+      icon: <FaClock />,
+      color: "text-amber-600",
+      bg: "bg-amber-100",
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-64">
+        <p className="text-violet-600 font-bold text-xl">Loading Dashboard...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="">
-      <h1 className=" p-4 text-right capitalize font-extrabold ">{user.name}</h1>
-      <div className="flex items-center justify-center gap-2 flex-wrap">
-        <div className="w-full md:w-52 lg:w-72 h-36 border rounded border-violet-400"></div>
-        <div className="w-full md:w-52 lg:w-72 h-36 border rounded border-violet-400"></div>
-        <div className="w-full md:w-52 lg:w-72 h-36 border rounded border-violet-400"></div>
+    <div className="p-4 space-y-8">
+      {/* Welcome */}
+      <div>
+        <h1 className="text-2xl font-bold capitalize">Welcome back, {user?.name}! 👋</h1>
+        <p className="text-slate-500 mt-1">Here's what's happening with your projects.</p>
       </div>
+
+      {/* Statistics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {stats.map((stat) => (
+          <div key={stat.title} className="border border-slate-200 rounded-xl p-5 flex items-center gap-4 shadow-sm">
+            <div className={`${stat.bg} ${stat.color} p-4 rounded-lg text-xl`}>{stat.icon}</div>
+
+            <div>
+              <p className="text-slate-500 text-sm">{stat.title}</p>
+              <h2 className="text-2xl font-bold">{stat.value}</h2>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent Projects */}
+      <section>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-bold">Recent Projects</h2>
+
+          <Link to="/dashboard/projects" className="text-violet-600 flex items-center gap-2 text-sm font-semibold">
+            View All <FaArrowRight />
+          </Link>
+        </div>
+
+        {recentProjects.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {recentProjects.map((project) => (
+              <Link
+                key={project._id}
+                to={`/dashboard/projects/${project._id}`}
+                className="border border-slate-200 rounded-xl p-4 hover:border-violet-400 hover:shadow-md transition">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="bg-violet-100 text-violet-600 p-3 rounded-lg">
+                    <FaFolder />
+                  </div>
+
+                  <h3 className="font-semibold capitalize line-clamp-1">{project.name}</h3>
+                </div>
+
+                <p className="text-sm text-slate-500 line-clamp-2">
+                  {project.description || "No description available"}
+                </p>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="text-slate-500 border rounded-xl p-6 text-center">No projects created yet.</p>
+        )}
+      </section>
+
+      {/* Recent Tasks */}
+      <section>
+        <h2 className="text-xl font-bold mb-4">Recent Tasks</h2>
+
+        {recentTasks.length > 0 ? (
+          <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+            {recentTasks.map((task) => (
+              <div key={task._id} className="p-4 flex flex-wrap justify-between items-center gap-3">
+                <div>
+                  <h3 className="font-semibold">{task.title}</h3>
+
+                  <p className="text-sm text-slate-500 capitalize mt-1">{task.status}</p>
+                </div>
+
+                <span
+                  className={`text-xs font-semibold px-3 py-1 rounded-full capitalize ${
+                    task.priority === "high"
+                      ? "bg-rose-100 text-rose-600"
+                      : task.priority === "medium"
+                        ? "bg-amber-100 text-amber-600"
+                        : "bg-emerald-100 text-emerald-600"
+                  }`}>
+                  {task.priority}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-slate-500 border rounded-xl p-6 text-center">No tasks created yet.</p>
+        )}
+      </section>
     </div>
   );
 }

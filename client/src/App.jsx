@@ -8,7 +8,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./layout/DashboardLayout";
 import MainLayout from "./layout/MainLayout";
 import DashProfile from "./pages/dashboard/DashProfile";
-import DashSettings from "./pages/dashboard/DashSettings";
 import ProjectDetails from "./pages/dashboard/ProjectDetails";
 import Project from "./pages/dashboard/Project";
 import NotFound from "./pages/NotFound";
@@ -29,7 +28,6 @@ function App() {
             <Route element={<Project />} path="projects" />
             <Route element={<ProjectDetails />} path="projects/:projectId" />
             <Route element={<DashProfile />} path="profile" />
-            <Route element={<DashSettings />} path="settings" />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
