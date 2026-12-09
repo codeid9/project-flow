@@ -5,22 +5,43 @@ import { useAuth } from "../../context/AuthContext";
 import TaskModal from "../../components/TaskModal";
 import TaskCard from "../../components/TaskCard";
 import SearchBox from "../../components/SearchBox";
-import { FaFilter, FaFunnelDollar, FaPlus } from "react-icons/fa";
+import { FaFilter, FaPlus } from "react-icons/fa";
+import Filter from "../../components/Filter";
 
 function Task() {
   const { projectId } = useParams();
   const { token } = useAuth();
   const [taskList, setTaskList] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [priorityFilter, setPriorityFilter] = useState("all");
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
     fetchTasks();
-  }, [token]);
+  }, [token, search, statusFilter, priorityFilter]);
 
   //   fetching project All tasks
   const fetchTasks = async () => {
     try {
-      const res = await fetch(`${API_URL}/tasks/project/${projectId}`, {
+      const params = new URLSearchParams();
+
+      if (search.trim() !== "") {
+        params.append("search", search);
+      }
+
+      if (statusFilter !== "all") {
+        params.append("status", statusFilter);
+      }
+
+      if (priorityFilter !== "all") {
+        params.append("priority", priorityFilter);
+      }
+
+      const url = `${API_URL}/tasks/project/${projectId}?${params.toString()}`;
+
+      const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -36,10 +57,21 @@ function Task() {
   return (
     <div>
       <div className="flex justify-between gap-2 mt-8">
-        <SearchBox />
-        <button className="btn-primary flex items-center gap-2">
-          <FaFilter /> Filter
-        </button>
+        <SearchBox onsearch={(search) => setSearch(search)} />
+        <div className="relative">
+          <button className="btn-primary flex items-center gap-2" onClick={() => setIsFilterOpen(!isFilterOpen)}>
+            <FaFilter /> Filter
+          </button>
+          {isFilterOpen && (
+            <Filter
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              priorityFilter={priorityFilter}
+              setPriorityFilter={setPriorityFilter}
+              setFilterOpen={setIsFilterOpen}
+            />
+          )}
+        </div>
         <>
           <button className="btn-primary flex items-center gap-2" onClick={() => setIsModalOpen(!isModalOpen)}>
             <span>Create</span>

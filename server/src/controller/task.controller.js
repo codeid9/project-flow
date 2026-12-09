@@ -37,15 +37,41 @@ const createTask = async (req, res) => {
 const getTasks = async (req, res) => {
   try {
     const { projectId } = req.params;
-    const projectDoc = await Project.findById(projectId);
+    const { search, status, priority } = req.query;
+    // Project owner validation check
+    const projectDoc = await Project.findById({ _id: projectId, owner: req.user.id });
     if (!projectDoc) return res.status(404).json({ message: "Project not found!" });
 
-    if (projectDoc.owner.toString() !== req.user.userId) return res.status(403).json({ message: "Not Authorized!" });
+    // mongodb query prep
+    const query = {
+      project: projectId,
+    };
 
-    const tasks = await Task.find({ project: projectId });
-    res.status(200).json({ message: "Tasks fetched Succefully!", tasks });
+    // search by task title
+    if (search?.trim()) {
+      query.title = {
+        $regex: search.trim(),
+        $options: "i",
+      };
+    }
+
+    //status filter
+    if (status) {
+      query.status = status;
+    }
+
+    //  priority filter
+    if (priority) {
+      query.priority = priority;
+    }
+
+    // fetch filtered tasks
+    const tasks = await Task.find(query);
+    return res.status(200).json({ tasks });
   } catch (error) {
-    res.status.json({ message: error.message });
+    return res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
