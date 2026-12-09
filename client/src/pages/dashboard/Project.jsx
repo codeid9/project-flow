@@ -3,6 +3,7 @@ import ProjectModal from "../../components/ProjectModal";
 import { API_URL } from "../../constants";
 import { useAuth } from "../../context/AuthContext";
 import ProjectCard from "../../components/ProjectCard";
+import SearchBox from "../../components/SearchBox";
 
 function Project() {
   const { token } = useAuth();
@@ -34,9 +35,14 @@ function Project() {
         <p className="text-violet-600 font-bold text-3xl">Loading...</p>
       </div>
     );
+
   return (
-    <div>
-      <div className="h-16 flex justify-end items-center px-4 border-b">
+    <div className="p-4 flex flex-col gap-4">
+      <div>
+        <h1 className="text-xl">{projectList.length} Projects</h1>
+      </div>
+      <div className="flex justify-between gap-2">
+        <SearchBox placeholder="Search Projects..." />
         <button className="btn-primary" onClick={() => setIsModalOpen(true)}>
           Create Project
         </button>
@@ -49,27 +55,24 @@ function Project() {
           />
         )}
       </div>
-      <div className="p-4">
-        <div className="w-full border border-slate-300 p-2 rounded mt-4">search filter box</div>
-        <div className="p-4">
-          {/* project cards render */}
-          <div className="w-fit mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {projectList && projectList.length > 0 ? (
-              projectList.map((data) => (
-                <ProjectCard
-                  key={data._id}
-                  data={data}
-                  onDelete={(id) => {
-                    setProjectList((prev) => prev.filter((p) => p._id !== id));
-                  }}
-                />
-              ))
-            ) : (
-              <p className="text-center w-full">Projects not created yet!</p>
-            )}
-          </div>
-          {/* make pagination if need */}
+      <div>
+        {/* project cards render */}
+        <div className="w-fit mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {projectList && projectList.length > 0 ? (
+            projectList.map((data) => (
+              <ProjectCard
+                key={data._id}
+                data={data}
+                onDelete={(id) => {
+                  setProjectList((prev) => prev.filter((p) => p._id !== id));
+                }}
+              />
+            ))
+          ) : (
+            <p className="text-center w-full">Projects not created yet!</p>
+          )}
         </div>
+        {/* make pagination if need */}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function SearchBox({ onsearch }) {
+function SearchBox({ onsearch, placeholder = "Search tasks..." }) {
   const [search, setSearch] = useState("");
   return (
     <input
@@ -12,7 +12,7 @@ function SearchBox({ onsearch }) {
       }}
       onChange={(e) => setSearch(e.target.value)}
       className="border border-slate-500 flex-1 rounded outline-none focus:border-violet-700 p-2"
-      placeholder="Search tasks..."
+      placeholder={placeholder}
     />
   );
 }

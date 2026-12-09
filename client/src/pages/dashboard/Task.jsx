@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { API_URL } from "../../constants";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -6,11 +6,13 @@ import TaskModal from "../../components/TaskModal";
 import TaskCard from "../../components/TaskCard";
 import SearchBox from "../../components/SearchBox";
 import { FaFilter, FaPlus } from "react-icons/fa";
+import { BiSortAlt2 } from "react-icons/bi";
 import Filter from "../../components/Filter";
 
 function Task() {
   const { projectId } = useParams();
   const { token } = useAuth();
+
   const [taskList, setTaskList] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -18,17 +20,19 @@ function Task() {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  useEffect(() => {
-    fetchTasks();
-  }, [token, search, statusFilter, priorityFilter]);
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [sortBy, setSortBy] = useState("none");
 
-  //   fetching project All tasks
+  const filterRef = useRef(null);
+  const sortRef = useRef(null);
+
+  // Fetch tasks
   const fetchTasks = async () => {
     try {
       const params = new URLSearchParams();
 
       if (search.trim() !== "") {
-        params.append("search", search);
+        params.append("search", search.trim());
       }
 
       if (statusFilter !== "all") {
@@ -39,57 +43,191 @@ function Task() {
         params.append("priority", priorityFilter);
       }
 
-      const url = `${API_URL}/tasks/project/${projectId}?${params.toString()}`;
+      const queryString = params.toString();
+
+      const url = `${API_URL}/tasks/project/${projectId}${queryString ? `?${queryString}` : ""}`;
 
       const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
+
       const data = await res.json();
+
       if (!res.ok) {
-        throw new Error(res.message || "Failed to fetch tasks:(");
+        throw new Error(data.message || "Failed to fetch tasks");
       }
+
       setTaskList(data.tasks);
     } catch (error) {
       console.log(error);
     }
   };
 
+  // Fetch when filters change
+  useEffect(() => {
+    if (token && projectId) {
+      fetchTasks();
+    }
+  }, [token, projectId, search, statusFilter, priorityFilter]);
+
+  // Outside click and Escape handling
+  useEffect(() => {
+    if (!isFilterOpen && !isSortOpen) return;
+
+    const handleOutsideClick = (e) => {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setIsFilterOpen(false);
+      }
+
+      if (sortRef.current && !sortRef.current.contains(e.target)) {
+        setIsSortOpen(false);
+      }
+    };
+
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setIsFilterOpen(false);
+        setIsSortOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isFilterOpen, isSortOpen]);
+
+  // Sort tasks
+  const sortedTaskList = [...taskList].sort((a, b) => {
+    if (sortBy === "due-asc" || sortBy === "due-desc") {
+      // Tasks without due date stay at the end
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+
+      const dateA = new Date(a.dueDate).getTime();
+      const dateB = new Date(b.dueDate).getTime();
+
+      return sortBy === "due-asc" ? dateA - dateB : dateB - dateA;
+    }
+
+    if (sortBy === "priority-high" || sortBy === "priority-low") {
+      const priorityOrder = {
+        low: 1,
+        medium: 2,
+        high: 3,
+      };
+
+      const difference = priorityOrder[b.priority] - priorityOrder[a.priority];
+
+      return sortBy === "priority-high" ? difference : -difference;
+    }
+
+    if (sortBy === "created-new" || sortBy === "created-old") {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+
+      return sortBy === "created-new" ? dateB - dateA : dateA - dateB;
+    }
+
+    return 0;
+  });
+
   return (
     <div>
+      {/* Search and Filter Toolbar */}
       <div className="flex justify-between gap-2 mt-8">
         <SearchBox onsearch={(search) => setSearch(search)} />
-        <div className="relative">
-          <button className="btn-primary flex items-center gap-2" onClick={() => setIsFilterOpen(!isFilterOpen)}>
-            <FaFilter /> Filter
+
+        <div ref={filterRef} className="relative">
+          <button
+            className="btn-primary flex items-center h-full gap-2"
+            onClick={() => {
+              setIsFilterOpen((prev) => !prev);
+              setIsSortOpen(false);
+            }}>
+            <FaFilter />
           </button>
+
           {isFilterOpen && (
             <Filter
               statusFilter={statusFilter}
               setStatusFilter={setStatusFilter}
               priorityFilter={priorityFilter}
               setPriorityFilter={setPriorityFilter}
-              setFilterOpen={setIsFilterOpen}
             />
           )}
         </div>
-        <>
-          <button className="btn-primary flex items-center gap-2" onClick={() => setIsModalOpen(!isModalOpen)}>
-            <span>Create</span>
-            <FaPlus />
+
+        {/* Sort Button */}
+        <div ref={sortRef} className="relative">
+          <button
+            className="btn-primary flex items-center h-full gap-2"
+            onClick={() => {
+              setIsSortOpen((prev) => !prev);
+              setIsFilterOpen(false);
+            }}>
+            <BiSortAlt2 size={20} />
           </button>
-          {isModalOpen && (
-            <TaskModal
-              onclose={() => setIsModalOpen(false)}
-              oncreate={(task) => setTaskList((prev) => [...prev, task])}
-            />
+
+          {isSortOpen && (
+            <div className="absolute right-0 top-full mt-2 w-60 z-50 rounded-lg shadow-lg border border-slate-300 bg-white p-3">
+              <p className="font-semibold mb-2">Sort By</p>
+
+              <select
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  setIsSortOpen(false);
+                }}
+                className="w-full p-2 rounded-md border border-slate-300 dark:border-slate-600 bg-transparent outline-none">
+                <option value="none">No Sorting</option>
+
+                <optgroup label="Due Date">
+                  <option value="due-asc">Earliest to Latest</option>
+                  <option value="due-desc">Latest to Earliest</option>
+                </optgroup>
+
+                <optgroup label="Priority">
+                  <option value="priority-high">High to Low</option>
+                  <option value="priority-low">Low to High</option>
+                </optgroup>
+
+                <optgroup label="Creation Date">
+                  <option value="created-new">Newest to Oldest</option>
+                  <option value="created-old">Oldest to Newest</option>
+                </optgroup>
+              </select>
+            </div>
           )}
-        </>
+        </div>
       </div>
 
-      {/* task list render */}
+      {/* Create Task */}
+      <div className="mt-2">
+        <button
+          className="btn-primary w-full justify-center flex items-center gap-2"
+          onClick={() => setIsModalOpen(true)}>
+          <span>Create</span>
+          <FaPlus />
+        </button>
+
+        {isModalOpen && (
+          <TaskModal
+            onclose={() => setIsModalOpen(false)}
+            oncreate={(task) => setTaskList((prev) => [...prev, task])}
+          />
+        )}
+      </div>
+
+      {/* Task List */}
       <div className="p-2 mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {taskList && taskList.length > 0 ? (
-          taskList.map((task) => (
+        {sortedTaskList.length > 0 ? (
+          sortedTaskList.map((task) => (
             <TaskCard
               key={task._id}
               taskData={task}
@@ -98,7 +236,7 @@ function Task() {
             />
           ))
         ) : (
-          <p className="text-center">Tasks not created yed!</p>
+          <p className="text-center">No tasks found!</p>
         )}
       </div>
     </div>
