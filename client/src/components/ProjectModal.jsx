@@ -76,7 +76,7 @@ function ProjectModal({ onClose, onProjectCreate, isEdit = false, project, onPro
   return (
     <div className="fixed z-50 inset-0 flex flex-col items-center justify-center gap-4 bg-slate-200 p-2">
       <button onClick={onClose} className="absolute right-2 top-2 p-2 hover:bg-red-200">
-        <FaTimes size={20} />
+        <FaTimes size={30} />
       </button>
       <form
         onSubmit={(e) => {

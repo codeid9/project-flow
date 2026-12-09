@@ -30,7 +30,7 @@ function ProjectCard({ data, onDelete }) {
   };
 
   return (
-    <div className="p-4 w-60 rounded border border-slate-400 hover:border-violet-400 transition-all duration-200 max-w-80 hover:shadow-lg flex flex-col">
+    <div className="p-4 rounded border border-slate-400 hover:border-violet-400 transition-all duration-200 max-w-80 hover:shadow-lg flex flex-col">
       <h1 className="text-xl capitalize font-semibold">{cardData.name}</h1>
       <p className="text-slate-700 my-2 flex-1">{cardData.description || "NO description available."}</p>
 

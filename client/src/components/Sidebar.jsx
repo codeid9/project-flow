@@ -63,7 +63,6 @@ function Sidebar() {
         bg-white
         transition-all duration-300
         z-40
-
         ${isMobileMenu ? `w-64 ${isOpen ? "left-0" : "-left-64"}` : `${isOpen ? "w-64" : "w-20"} left-0`}
       `}>
       {/* Top */}
