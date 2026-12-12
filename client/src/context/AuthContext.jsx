@@ -1,7 +1,4 @@
-import { useContext } from "react";
-import { useState } from "react";
-import { useEffect } from "react";
-import { createContext } from "react";
+import { useContext, useState, useEffect, createContext } from "react";
 
 const AuthContext = createContext();
 
@@ -15,13 +12,18 @@ export function AuthProvider({ children }) {
     const storedUser = localStorage.getItem("user");
 
     if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-      setLoading(false);
+      try {
+        setToken(storedToken);
+        setUser(JSON.parse(storedUser));
+      } catch (error) {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+      }
     }
+
+    setLoading(false);
   }, []);
 
-  // login function
   const login = (userData, userToken) => {
     setUser(userData);
     setToken(userToken);
@@ -30,7 +32,11 @@ export function AuthProvider({ children }) {
     setLoading(false);
   };
 
-  //   logout function
+  const updateUser = (userData) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+  };
+
   const logout = () => {
     setToken(null);
     setUser(null);
@@ -38,7 +44,9 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token");
   };
 
-  return <AuthContext.Provider value={{ user, token, login, logout, loading }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, token, login, logout, updateUser, loading }}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

@@ -1,8 +1,16 @@
+import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { FaUser, FaEnvelope, FaCalendarAlt, FaCamera, FaEdit, FaLock } from "react-icons/fa";
+import { API_URL } from "../../constants";
+import { FaUser, FaEnvelope, FaCalendarAlt, FaCamera, FaEdit, FaLock, FaTimes } from "react-icons/fa";
 
 function DashProfile() {
-  const { user } = useAuth();
+  const { user, token, updateUser } = useAuth();
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [name, setName] = useState(user?.name || "");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   const initials = user?.name
     ?.split(" ")
@@ -11,13 +19,61 @@ function DashProfile() {
     .slice(0, 2)
     .toUpperCase();
 
+  const handleEditOpen = () => {
+    setName(user?.name || "");
+    setError("");
+    setMessage("");
+    setIsEditOpen(true);
+  };
+
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+
+    if (!name.trim()) {
+      setError("Name is required.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError("");
+      setMessage("");
+
+      const response = await fetch(`${API_URL}/auth/profile`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Profile update failed.");
+      }
+
+      updateUser(data.user);
+      setMessage("Profile updated successfully!");
+      setIsEditOpen(false);
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="p-4 max-w-5xl mx-auto space-y-6">
-      {/* Page Heading */}
       <div>
         <h1 className="text-2xl font-bold">My Profile</h1>
         <p className="text-slate-500 mt-1">Manage your personal information and account details.</p>
       </div>
+
+      {message && <p className="rounded-lg bg-green-100 text-green-700 p-3 text-sm">{message}</p>}
+
+      {error && <p className="rounded-lg bg-red-100 text-red-700 p-3 text-sm">{error}</p>}
 
       {/* Profile Overview */}
       <div className="border border-slate-200 rounded-xl p-6 shadow-sm">
@@ -43,7 +99,7 @@ function DashProfile() {
             </span>
           </div>
 
-          <button type="button" className="btn-primary flex items-center gap-2">
+          <button type="button" onClick={handleEditOpen} className="btn-primary flex items-center gap-2">
             <FaEdit /> Edit Profile
           </button>
         </div>
@@ -111,6 +167,61 @@ function DashProfile() {
           </button>
         </div>
       </div>
+
+      {/* Edit Profile Modal */}
+      {isEditOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-xl p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-slate-800">Edit Profile</h2>
+
+              <button type="button" onClick={() => setIsEditOpen(false)} className="text-slate-500 hover:text-red-500">
+                <FaTimes />
+              </button>
+            </div>
+
+            <form onSubmit={handleProfileUpdate} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-600 mb-2">Full Name</label>
+
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your name"
+                  className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:border-violet-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-600 mb-2">Email Address</label>
+
+                <input
+                  type="email"
+                  value={user?.email || ""}
+                  disabled
+                  className="w-full border border-slate-200 bg-slate-100 text-slate-500 rounded-lg p-3 cursor-not-allowed"
+                />
+              </div>
+
+              {error && <p className="text-sm text-red-600">{error}</p>}
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-slate-300 text-slate-600">
+                  Cancel
+                </button>
+
+                <button type="submit" disabled={saving} className="btn-primary disabled:opacity-60">
+                  {saving ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
