@@ -1,16 +1,44 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { API_URL } from "../../constants";
-import { FaUser, FaEnvelope, FaCalendarAlt, FaCamera, FaEdit, FaLock, FaTimes } from "react-icons/fa";
+import {
+  FaUser,
+  FaEnvelope,
+  FaCalendarAlt,
+  FaCamera,
+  FaEdit,
+  FaLock,
+  FaTimes,
+  FaEye,
+  FaEyeSlash,
+} from "react-icons/fa";
 
 function DashProfile() {
   const { user, token, updateUser } = useAuth();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+
   const [name, setName] = useState(user?.name || "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  const [showPassword, setShowPassword] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   const initials = user?.name
     ?.split(" ")
@@ -63,6 +91,101 @@ function DashProfile() {
       setSaving(false);
     }
   };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      setPasswordError("Password must be at least 6 characters.");
+      return;
+    }
+
+    try {
+      setPasswordSaving(true);
+      setPasswordError("");
+      setPasswordMessage("");
+
+      const response = await fetch(`${API_URL}/auth/change-password`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(passwordData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Password change failed.");
+      }
+
+      setPasswordMessage(data.message);
+      setPasswordData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+      setIsPasswordOpen(false);
+      setMessage("Password changed successfully!");
+    } catch (err) {
+      setPasswordError(err.message || "Something went wrong.");
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
+  const handlePasswordModalOpen = () => {
+    setPasswordData({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+    setPasswordError("");
+    setPasswordMessage("");
+    setMessage("");
+    setIsPasswordOpen(true);
+  };
+
+  const renderPasswordInput = (label, field, visibilityKey) => (
+    <div>
+      <label className="block text-sm font-medium text-slate-600 mb-2">{label}</label>
+
+      <div className="relative">
+        <input
+          type={showPassword[visibilityKey] ? "text" : "password"}
+          value={passwordData[field]}
+          onChange={(e) =>
+            setPasswordData({
+              ...passwordData,
+              [field]: e.target.value,
+            })
+          }
+          placeholder={`Enter ${label.toLowerCase()}`}
+          required
+          className="w-full border border-slate-300 rounded-lg p-3 pr-11 outline-none focus:border-violet-500"
+        />
+
+        <button
+          type="button"
+          onClick={() =>
+            setShowPassword({
+              ...showPassword,
+              [visibilityKey]: !showPassword[visibilityKey],
+            })
+          }
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+          {showPassword[visibilityKey] ? <FaEyeSlash /> : <FaEye />}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="p-4 max-w-5xl mx-auto space-y-6">
@@ -162,7 +285,7 @@ function DashProfile() {
             </div>
           </div>
 
-          <button type="button" className="btn-primary">
+          <button type="button" onClick={handlePasswordModalOpen} className="btn-primary">
             Change Password
           </button>
         </div>
@@ -216,6 +339,47 @@ function DashProfile() {
 
                 <button type="submit" disabled={saving} className="btn-primary disabled:opacity-60">
                   {saving ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Change Password Modal */}
+      {isPasswordOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-xl p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-slate-800">Change Password</h2>
+
+              <button
+                type="button"
+                onClick={() => setIsPasswordOpen(false)}
+                className="text-slate-500 hover:text-red-500">
+                <FaTimes />
+              </button>
+            </div>
+
+            <form onSubmit={handlePasswordChange} className="space-y-4">
+              {renderPasswordInput("Current Password", "currentPassword", "current")}
+
+              {renderPasswordInput("New Password", "newPassword", "new")}
+
+              {renderPasswordInput("Confirm New Password", "confirmPassword", "confirm")}
+
+              {passwordError && <p className="text-sm text-red-600">{passwordError}</p>}
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPasswordOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-slate-300 text-slate-600">
+                  Cancel
+                </button>
+
+                <button type="submit" disabled={passwordSaving} className="btn-primary disabled:opacity-60">
+                  {passwordSaving ? "Updating..." : "Update Password"}
                 </button>
               </div>
             </form>
