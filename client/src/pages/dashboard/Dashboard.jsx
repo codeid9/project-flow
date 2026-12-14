@@ -17,12 +17,10 @@ function Dashboard() {
     }
   }, [token]);
 
-  // Fetch dashboard data
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
 
-      // Fetch projects
       const projectRes = await fetch(`${API_URL}/project/`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -37,7 +35,6 @@ function Dashboard() {
 
       setProjects(projectData);
 
-      // Fetch tasks from all projects
       const taskResponses = await Promise.all(
         projectData.map(async (project) => {
           const res = await fetch(`${API_URL}/tasks/project/${project._id}`, {
@@ -52,7 +49,7 @@ function Dashboard() {
             throw new Error(data.message || "Failed to fetch tasks");
           }
 
-          return data.tasks || [];
+          return Array.isArray(data) ? data : data.tasks || [];
         }),
       );
 
@@ -67,7 +64,6 @@ function Dashboard() {
   };
 
   const completedTasks = tasks.filter((task) => task.status === "done");
-
   const pendingTasks = tasks.filter((task) => task.status !== "done");
 
   const recentProjects = [...projects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
@@ -147,24 +143,53 @@ function Dashboard() {
 
         {recentProjects.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            {recentProjects.map((project) => (
-              <Link
-                key={project._id}
-                to={`/dashboard/projects/${project._id}`}
-                className="border border-slate-200 rounded-xl p-4 hover:border-violet-400 hover:shadow-md transition">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="bg-violet-100 text-violet-600 p-3 rounded-lg">
-                    <FaFolder />
+            {recentProjects.map((project) => {
+              const projectTasks = tasks.filter(
+                (task) => task.project === project._id || task.project?._id === project._id,
+              );
+
+              const completed = projectTasks.filter((task) => task.status === "done").length;
+
+              const progress = projectTasks.length ? Math.round((completed / projectTasks.length) * 100) : 0;
+
+              return (
+                <Link
+                  key={project._id}
+                  to={`/dashboard/projects/${project._id}`}
+                  className="border border-slate-200 rounded-xl p-4 hover:border-violet-400 hover:shadow-md transition">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-violet-100 text-violet-600 p-3 rounded-lg">
+                      <FaFolder />
+                    </div>
+
+                    <h3 className="font-semibold capitalize line-clamp-1">{project.name}</h3>
                   </div>
 
-                  <h3 className="font-semibold capitalize line-clamp-1">{project.name}</h3>
-                </div>
+                  <p className="text-sm text-slate-500 line-clamp-2">
+                    {project.description || "No description available"}
+                  </p>
 
-                <p className="text-sm text-slate-500 line-clamp-2">
-                  {project.description || "No description available"}
-                </p>
-              </Link>
-            ))}
+                  {/* Project Progress */}
+                  <div className="mt-4">
+                    <div className="flex justify-between text-sm mb-2">
+                      <span className="text-slate-600">Progress</span>
+                      <span className="font-semibold text-violet-600">{progress}%</span>
+                    </div>
+
+                    <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-violet-600 rounded-full transition-all duration-300"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+
+                    <p className="text-xs text-slate-500 mt-2">
+                      {completed} of {projectTasks.length} tasks completed
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         ) : (
           <p className="text-slate-500 border rounded-xl p-6 text-center">No projects created yet.</p>
@@ -181,7 +206,6 @@ function Dashboard() {
               <div key={task._id} className="p-4 flex flex-wrap justify-between items-center gap-3">
                 <div>
                   <h3 className="font-semibold">{task.title}</h3>
-
                   <p className="text-sm text-slate-500 capitalize mt-1">{task.status}</p>
                 </div>
 
