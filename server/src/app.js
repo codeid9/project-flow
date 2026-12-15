@@ -7,6 +7,7 @@ import cors from "cors";
 import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/project.routes.js";
 import taskRouter from "./routes/task.routes.js";
+import activityRouter from "./routes/activity.routes.js";
 
 const app = express();
 app.use(express.json());
@@ -16,5 +17,6 @@ app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/project", projectRouter);
 app.use("/api/tasks", taskRouter);
+app.use("/api/activities", activityRouter);
 
 export default app;
