@@ -16,10 +16,12 @@ function Task() {
   const [taskList, setTaskList] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState("");
+
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [labelFilter, setLabelFilter] = useState("all");
 
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [sortBy, setSortBy] = useState("none");
 
@@ -72,6 +74,15 @@ function Task() {
     }
   }, [token, projectId, search, statusFilter, priorityFilter]);
 
+  // Get available labels
+  const availableLabels = [...new Set(taskList.flatMap((task) => (task.labels || []).map((label) => label.name)))];
+
+  // Filter tasks by label
+  const filteredTaskList =
+    labelFilter === "all"
+      ? taskList
+      : taskList.filter((task) => (task.labels || []).some((label) => label.name === labelFilter));
+
   // Outside click and Escape handling
   useEffect(() => {
     if (!isFilterOpen && !isSortOpen) return;
@@ -103,9 +114,8 @@ function Task() {
   }, [isFilterOpen, isSortOpen]);
 
   // Sort tasks
-  const sortedTaskList = [...taskList].sort((a, b) => {
+  const sortedTaskList = [...filteredTaskList].sort((a, b) => {
     if (sortBy === "due-asc" || sortBy === "due-desc") {
-      // Tasks without due date stay at the end
       if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
 
@@ -159,6 +169,9 @@ function Task() {
               setStatusFilter={setStatusFilter}
               priorityFilter={priorityFilter}
               setPriorityFilter={setPriorityFilter}
+              labelFilter={labelFilter}
+              setLabelFilter={setLabelFilter}
+              availableLabels={availableLabels}
             />
           )}
         </div>

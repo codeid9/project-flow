@@ -3,6 +3,33 @@ import Project from "../model/project.model.js";
 import Task from "../model/task.model.js";
 import Activity from "../model/activity.model.js";
 
+const ALLOWED_LABEL_COLORS = ["violet", "blue", "green", "red", "yellow", "orange", "pink", "slate"];
+
+// Validate labels
+const validateLabels = (labels) => {
+  if (!Array.isArray(labels)) return null;
+
+  if (labels.length > 10) return null;
+
+  const validLabels = [];
+
+  for (const label of labels) {
+    const name = label?.name?.trim();
+    const color = label?.color || "violet";
+
+    if (!name || name.length > 30) return null;
+    if (!ALLOWED_LABEL_COLORS.includes(color)) return null;
+
+    if (validLabels.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
+      return null;
+    }
+
+    validLabels.push({ name, color });
+  }
+
+  return validLabels;
+};
+
 // Save activity without interrupting task operations
 const logActivity = async (activityData) => {
   try {
@@ -15,7 +42,7 @@ const logActivity = async (activityData) => {
 // Create Task
 const createTask = async (req, res) => {
   try {
-    let { title, status, dueDate, projectId, priority } = req.body;
+    let { title, status, dueDate, projectId, priority, labels } = req.body;
 
     if (!title?.trim()) {
       return res.status(400).json({ message: "Title is required!" });
@@ -31,6 +58,12 @@ const createTask = async (req, res) => {
 
     if (!["low", "medium", "high"].includes(priority)) {
       priority = "low";
+    }
+
+    const validLabels = validateLabels(labels ?? []);
+
+    if (!validLabels) {
+      return res.status(400).json({ message: "Invalid labels." });
     }
 
     const parseDate = dueDate ? new Date(dueDate) : null;
@@ -55,6 +88,7 @@ const createTask = async (req, res) => {
       status,
       priority,
       dueDate: parseDate,
+      labels: validLabels,
     });
 
     await logActivity({
@@ -113,7 +147,7 @@ const getTasks = async (req, res) => {
 const updateTask = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, status, priority, dueDate } = req.body;
+    const { title, status, priority, dueDate, labels } = req.body;
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "Invalid taskId" });
@@ -167,6 +201,16 @@ const updateTask = async (req, res) => {
       updateData.dueDate = parseDate;
     }
 
+    if (labels !== undefined) {
+      const validLabels = validateLabels(labels);
+
+      if (!validLabels) {
+        return res.status(400).json({ message: "Invalid labels." });
+      }
+
+      updateData.labels = validLabels;
+    }
+
     if (Object.keys(updateData).length === 0) {
       return res.status(400).json({
         message: "No fields provided to update!",
@@ -183,7 +227,7 @@ const updateTask = async (req, res) => {
     const changes = {};
 
     Object.keys(updateData).forEach((key) => {
-      if (existingTask[key]?.toString() !== updateData[key]?.toString()) {
+      if (JSON.stringify(existingTask[key]) !== JSON.stringify(updateData[key])) {
         changes[key] = {
           from: existingTask[key],
           to: updateData[key],

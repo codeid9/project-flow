@@ -26,6 +26,22 @@ const taskSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    labels: {
+      type: [
+        {
+          name: {
+            type: String,
+            required: true,
+            trim: true,
+          },
+          color: {
+            type: String,
+            default: "violet",
+          },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true },
 );

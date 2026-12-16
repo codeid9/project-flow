@@ -5,8 +5,19 @@ import TaskModal from "./TaskModal";
 import TaskComments from "./TaskComments";
 import { useState } from "react";
 
+const labelColors = {
+  violet: "bg-violet-100 text-violet-700",
+  blue: "bg-blue-100 text-blue-700",
+  green: "bg-green-100 text-green-700",
+  red: "bg-red-100 text-red-700",
+  yellow: "bg-yellow-100 text-yellow-700",
+  orange: "bg-orange-100 text-orange-700",
+  pink: "bg-pink-100 text-pink-700",
+  slate: "bg-slate-100 text-slate-700",
+};
+
 function TaskCard({ taskData, ondeletetask, onupdate }) {
-  const { _id, title, status, priority, dueDate } = taskData;
+  const { _id, title, status, priority, dueDate, labels = [] } = taskData;
   const { token } = useAuth();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -68,6 +79,21 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
       </div>
 
       <p className="p-2 capitalize line-clamp-2 font-semibold break-words min-h-16">{title}</p>
+
+      {/* Task Labels */}
+      {labels.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-3">
+          {labels.map((label, index) => (
+            <span
+              key={`${label.name}-${index}`}
+              className={`rounded-full px-2 py-1 text-xs font-medium ${
+                labelColors[label.color] || labelColors.violet
+              }`}>
+              {label.name}
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <span className="flex gap-2 text-slate-700 text-xs">
