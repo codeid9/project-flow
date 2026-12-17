@@ -26,9 +26,10 @@ function Project() {
       if (!res.ok) throw new Error(data.message);
       setProjectList(data);
       setFilteredProjects(data);
-      setLoading(false);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 

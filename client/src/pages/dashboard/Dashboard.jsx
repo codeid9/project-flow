@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { API_URL } from "../../constants";
-import { FaFolder, FaTasks, FaCheckCircle, FaClock, FaArrowRight } from "react-icons/fa";
+import {
+  FaFolder,
+  FaTasks,
+  FaCheckCircle,
+  FaClock,
+  FaArrowRight,
+  FaCalendar,
+  FaExclamationTriangle,
+} from "react-icons/fa";
 
 function Dashboard() {
   const { user, token } = useAuth();
@@ -53,9 +61,7 @@ function Dashboard() {
         }),
       );
 
-      const allTasks = taskResponses.flat();
-
-      setTasks(allTasks);
+      setTasks(taskResponses.flat());
     } catch (error) {
       console.log(error);
     } finally {
@@ -69,6 +75,58 @@ function Dashboard() {
   const recentProjects = [...projects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
 
   const recentTasks = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+  // Due Date Reminders
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const nextWeek = new Date(today);
+  nextWeek.setDate(nextWeek.getDate() + 7);
+
+  const reminderTasks = tasks
+    .filter((task) => {
+      if (!task.dueDate || task.status === "done") return false;
+
+      const dueDate = new Date(task.dueDate);
+      dueDate.setHours(0, 0, 0, 0);
+
+      return dueDate <= nextWeek;
+    })
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+  const getReminderStatus = (dueDate) => {
+    const date = new Date(dueDate);
+    date.setHours(0, 0, 0, 0);
+
+    if (date < today) {
+      return {
+        label: "Overdue",
+        style: "bg-rose-100 text-rose-700",
+      };
+    }
+
+    if (date.getTime() === today.getTime()) {
+      return {
+        label: "Due Today",
+        style: "bg-amber-100 text-amber-700",
+      };
+    }
+
+    if (date.getTime() === tomorrow.getTime()) {
+      return {
+        label: "Due Tomorrow",
+        style: "bg-blue-100 text-blue-700",
+      };
+    }
+
+    return {
+      label: "Upcoming",
+      style: "bg-emerald-100 text-emerald-700",
+    };
+  };
 
   const stats = [
     {
@@ -130,6 +188,47 @@ function Dashboard() {
           </div>
         ))}
       </div>
+
+      {/* Due Date Reminders */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <FaCalendar className="text-violet-600" />
+          <h2 className="text-xl font-bold">Due Date Reminders</h2>
+        </div>
+
+        {reminderTasks.length > 0 ? (
+          <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+            {reminderTasks.map((task) => {
+              const reminder = getReminderStatus(task.dueDate);
+
+              return (
+                <div key={task._id} className="p-4 flex flex-wrap justify-between items-center gap-3">
+                  <div>
+                    <h3 className="font-semibold">{task.title}</h3>
+
+                    <p className="text-sm text-slate-500 mt-1 flex items-center gap-2">
+                      <FaCalendar />
+                      {new Date(task.dueDate).toLocaleDateString()}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {reminder.label === "Overdue" && <FaExclamationTriangle className="text-rose-600" />}
+
+                    <span className={`text-xs font-semibold px-3 py-1 rounded-full ${reminder.style}`}>
+                      {reminder.label}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-slate-500 border rounded-xl p-6 text-center">
+            No upcoming deadlines. You're all caught up!
+          </p>
+        )}
+      </section>
 
       {/* Recent Projects */}
       <section>
