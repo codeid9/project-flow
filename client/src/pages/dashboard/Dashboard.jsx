@@ -10,7 +10,51 @@ import {
   FaArrowRight,
   FaCalendar,
   FaExclamationTriangle,
+  FaChartBar,
 } from "react-icons/fa";
+
+// Reusable chart component
+function ChartCard({ title, items, total }) {
+  return (
+    <div className="border border-slate-200 rounded-xl p-5 shadow-sm">
+      <h3 className="font-bold text-lg mb-5">{title}</h3>
+
+      {total > 0 ? (
+        <div className="space-y-5">
+          {items.map((item) => {
+            const percentage = Math.round((item.count / total) * 100);
+
+            return (
+              <div key={item.label}>
+                <div className="flex justify-between items-center mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-3 h-3 rounded-full ${item.color}`} />
+                    <span className="text-sm text-slate-600">{item.label}</span>
+                  </div>
+
+                  <span className="text-sm font-semibold">
+                    {item.count} ({percentage}%)
+                  </span>
+                </div>
+
+                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${item.color}`}
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-sm text-slate-500 text-center py-8">No task data available yet.</p>
+      )}
+
+      <p className="text-xs text-slate-400 mt-5">Total Tasks: {total}</p>
+    </div>
+  );
+}
 
 function Dashboard() {
   const { user, token } = useAuth();
@@ -70,11 +114,50 @@ function Dashboard() {
   };
 
   const completedTasks = tasks.filter((task) => task.status === "done");
+
   const pendingTasks = tasks.filter((task) => task.status !== "done");
 
   const recentProjects = [...projects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
 
   const recentTasks = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+  // Task Status Chart Data
+  const statusChartItems = [
+    {
+      label: "To Do",
+      count: tasks.filter((task) => task.status === "todo").length,
+      color: "bg-slate-500",
+    },
+    {
+      label: "In Progress",
+      count: tasks.filter((task) => task.status === "in-progress").length,
+      color: "bg-blue-500",
+    },
+    {
+      label: "Completed",
+      count: completedTasks.length,
+      color: "bg-emerald-500",
+    },
+  ];
+
+  // Task Priority Chart Data
+  const priorityChartItems = [
+    {
+      label: "High",
+      count: tasks.filter((task) => task.priority === "high").length,
+      color: "bg-rose-500",
+    },
+    {
+      label: "Medium",
+      count: tasks.filter((task) => task.priority === "medium").length,
+      color: "bg-amber-500",
+    },
+    {
+      label: "Low",
+      count: tasks.filter((task) => task.priority === "low").length,
+      color: "bg-emerald-500",
+    },
+  ];
 
   // Due Date Reminders
   const today = new Date();
@@ -188,6 +271,20 @@ function Dashboard() {
           </div>
         ))}
       </div>
+
+      {/* Dashboard Charts */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <FaChartBar className="text-violet-600" />
+          <h2 className="text-xl font-bold">Task Analytics</h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <ChartCard title="Tasks by Status" items={statusChartItems} total={tasks.length} />
+
+          <ChartCard title="Tasks by Priority" items={priorityChartItems} total={tasks.length} />
+        </div>
+      </section>
 
       {/* Due Date Reminders */}
       <section>

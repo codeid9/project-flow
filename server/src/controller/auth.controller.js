@@ -67,19 +67,41 @@ const userLogin = async (req, res) => {
 
 const updateProfile = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, avatar } = req.body;
 
-    if (!name || !name.trim()) {
+    const updateData = {};
+
+    if (name !== undefined) {
+      if (!name.trim()) {
+        return res.status(400).json({
+          message: "Name is required",
+        });
+      }
+
+      updateData.name = name.trim();
+    }
+
+    if (avatar !== undefined) {
+      const allowedAvatars = Array.from({ length: 10 }, (_, i) => `avatar${i + 1}.svg`);
+
+      if (!allowedAvatars.includes(avatar)) {
+        return res.status(400).json({
+          message: "Invalid avatar selected",
+        });
+      }
+
+      updateData.avatar = avatar;
+    }
+
+    if (Object.keys(updateData).length === 0) {
       return res.status(400).json({
-        message: "Name is required",
+        message: "Nothing to update",
       });
     }
 
-    const user = await User.findByIdAndUpdate(
-      req.user.userId,
-      { name: name.trim() },
-      { new: true, runValidators: true },
-    ).select("-password");
+    const user = await User.findByIdAndUpdate(req.user.userId, updateData, { new: true, runValidators: true }).select(
+      "-password",
+    );
 
     if (!user) {
       return res.status(404).json({
