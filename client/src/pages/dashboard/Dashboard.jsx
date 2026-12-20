@@ -11,6 +11,7 @@ import {
   FaCalendar,
   FaExclamationTriangle,
   FaChartBar,
+  FaBell,
 } from "react-icons/fa";
 
 // Reusable chart component
@@ -61,6 +62,7 @@ function Dashboard() {
 
   const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -106,6 +108,19 @@ function Dashboard() {
       );
 
       setTasks(taskResponses.flat());
+
+      // Fetch Notifications
+      const notificationRes = await fetch(`${API_URL}/notifications`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const notificationData = await notificationRes.json();
+
+      if (notificationRes.ok) {
+        setNotifications(notificationData.notifications || []);
+      }
     } catch (error) {
       console.log(error);
     } finally {
@@ -120,6 +135,13 @@ function Dashboard() {
   const recentProjects = [...projects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
 
   const recentTasks = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+
+  // Notification Data
+  const recentNotifications = [...notifications]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 5);
+
+  const unreadNotifications = notifications.filter((notification) => !notification.isRead).length;
 
   // Task Status Chart Data
   const statusChartItems = [
@@ -271,6 +293,48 @@ function Dashboard() {
           </div>
         ))}
       </div>
+
+      {/* Recent Notifications */}
+      <section>
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <FaBell className="text-violet-600" />
+            <h2 className="text-xl font-bold">Recent Notifications</h2>
+          </div>
+
+          <span className="text-sm font-semibold text-violet-600">{unreadNotifications} Unread</span>
+        </div>
+
+        {recentNotifications.length > 0 ? (
+          <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+            {recentNotifications.map((notification) => (
+              <div
+                key={notification._id}
+                className={`p-4 flex items-start gap-3 ${!notification.isRead ? "bg-violet-50/60" : "bg-white"}`}>
+                <div className="bg-violet-100 text-violet-600 p-3 rounded-lg">
+                  <FaBell />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold">{notification.title}</h3>
+
+                    {!notification.isRead && (
+                      <span className="text-xs bg-violet-100 text-violet-700 px-2 py-1 rounded-full">Unread</span>
+                    )}
+                  </div>
+
+                  <p className="text-sm text-slate-600 mt-1">{notification.message}</p>
+
+                  <p className="text-xs text-slate-400 mt-2">{new Date(notification.createdAt).toLocaleString()}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-slate-500 border rounded-xl p-6 text-center">No notifications yet.</p>
+        )}
+      </section>
 
       {/* Dashboard Charts */}
       <section>

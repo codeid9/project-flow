@@ -2,14 +2,13 @@ import mongoose from "mongoose";
 import Project from "../model/project.model.js";
 import Task from "../model/task.model.js";
 import Activity from "../model/activity.model.js";
+import Notification from "../model/notification.model.js";
 
 const ALLOWED_LABEL_COLORS = ["violet", "blue", "green", "red", "yellow", "orange", "pink", "slate"];
 
 // Validate labels
 const validateLabels = (labels) => {
-  if (!Array.isArray(labels)) return null;
-
-  if (labels.length > 10) return null;
+  if (!Array.isArray(labels) || labels.length > 10) return null;
 
   const validLabels = [];
 
@@ -30,12 +29,65 @@ const validateLabels = (labels) => {
   return validLabels;
 };
 
-// Save activity without interrupting task operations
+// Save activity
 const logActivity = async (activityData) => {
   try {
     await Activity.create(activityData);
   } catch (error) {
     console.error("Activity logging failed:", error.message);
+  }
+};
+
+// Save notification
+const createNotification = async (notificationData) => {
+  try {
+    await Notification.create(notificationData);
+  } catch (error) {
+    console.error("Notification creation failed:", error.message);
+  }
+};
+
+// Check due date and overdue notifications
+const checkDueDateNotifications = async (userId, projectId) => {
+  try {
+    const now = new Date();
+
+    const startOfToday = new Date(now);
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const startOfTomorrow = new Date(startOfToday);
+    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+
+    const tasks = await Task.find({
+      project: projectId,
+      status: { $ne: "done" },
+      dueDate: { $ne: null, $lt: startOfTomorrow },
+    });
+
+    for (const task of tasks) {
+      const isOverdue = task.dueDate < startOfToday;
+
+      const type = isOverdue ? "overdue" : "due_reminder";
+
+      const existingNotification = await Notification.findOne({
+        user: userId,
+        task: task._id,
+        type,
+      });
+
+      if (existingNotification) continue;
+
+      await createNotification({
+        user: userId,
+        title: isOverdue ? "Task overdue" : "Task due today",
+        message: isOverdue ? `Task "${task.title}" is overdue.` : `Task "${task.title}" is due today.`,
+        type,
+        task: task._id,
+        project: projectId,
+      });
+    }
+  } catch (error) {
+    console.error("Due date notification check failed:", error.message);
   }
 };
 
@@ -98,6 +150,15 @@ const createTask = async (req, res) => {
       description: `Created task "${task.title}"`,
     });
 
+    await createNotification({
+      user: project.owner,
+      title: "New task created",
+      message: `Task "${task.title}" was created in project "${project.name}".`,
+      type: "task_created",
+      task: task._id,
+      project: projectId,
+    });
+
     res.status(201).json({ message: "Task created.", task });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -122,6 +183,8 @@ const getTasks = async (req, res) => {
     if (!projectDoc) {
       return res.status(404).json({ message: "Project not found!" });
     }
+
+    await checkDueDateNotifications(req.user.userId, projectId);
 
     const query = { project: projectId };
 
@@ -244,6 +307,17 @@ const updateTask = async (req, res) => {
           ? `Changed status of "${task.title}" from ${existingTask.status} to ${task.status}`
           : `Updated task "${task.title}"`,
         changes,
+      });
+    }
+
+    if (statusChanged) {
+      await createNotification({
+        user: project.owner,
+        title: "Task status updated",
+        message: `Task "${task.title}" status changed from "${existingTask.status}" to "${task.status}".`,
+        type: "status_changed",
+        task: task._id,
+        project: task.project,
       });
     }
 
