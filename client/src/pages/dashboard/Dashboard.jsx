@@ -17,8 +17,8 @@ import {
 // Reusable chart component
 function ChartCard({ title, items, total }) {
   return (
-    <div className="border border-slate-200 rounded-xl p-5 shadow-sm">
-      <h3 className="font-bold text-lg mb-5">{title}</h3>
+    <div className="min-w-0 rounded-xl border border-slate-200 p-4 shadow-sm sm:p-5">
+      <h3 className="mb-5 text-lg font-bold">{title}</h3>
 
       {total > 0 ? (
         <div className="space-y-5">
@@ -27,18 +27,18 @@ function ChartCard({ title, items, total }) {
 
             return (
               <div key={item.label}>
-                <div className="flex justify-between items-center mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-3 h-3 rounded-full ${item.color}`} />
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className={`h-3 w-3 shrink-0 rounded-full ${item.color}`} />
                     <span className="text-sm text-slate-600">{item.label}</span>
                   </div>
 
-                  <span className="text-sm font-semibold">
+                  <span className="shrink-0 text-sm font-semibold">
                     {item.count} ({percentage}%)
                   </span>
                 </div>
 
-                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${item.color}`}
                     style={{ width: `${percentage}%` }}
@@ -49,10 +49,10 @@ function ChartCard({ title, items, total }) {
           })}
         </div>
       ) : (
-        <p className="text-sm text-slate-500 text-center py-8">No task data available yet.</p>
+        <p className="py-8 text-center text-sm text-slate-500">No task data available yet.</p>
       )}
 
-      <p className="text-xs text-slate-400 mt-5">Total Tasks: {total}</p>
+      <p className="mt-5 text-xs text-slate-400">Total Tasks: {total}</p>
     </div>
   );
 }
@@ -109,7 +109,6 @@ function Dashboard() {
 
       setTasks(taskResponses.flat());
 
-      // Fetch Notifications
       const notificationRes = await fetch(`${API_URL}/notifications`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -129,21 +128,18 @@ function Dashboard() {
   };
 
   const completedTasks = tasks.filter((task) => task.status === "done");
-
   const pendingTasks = tasks.filter((task) => task.status !== "done");
 
   const recentProjects = [...projects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
 
   const recentTasks = [...tasks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
 
-  // Notification Data
   const recentNotifications = [...notifications]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     .slice(0, 5);
 
   const unreadNotifications = notifications.filter((notification) => !notification.isRead).length;
 
-  // Task Status Chart Data
   const statusChartItems = [
     {
       label: "To Do",
@@ -162,7 +158,6 @@ function Dashboard() {
     },
   ];
 
-  // Task Priority Chart Data
   const priorityChartItems = [
     {
       label: "High",
@@ -266,28 +261,30 @@ function Dashboard() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-64">
-        <p className="text-violet-600 font-bold text-xl">Loading Dashboard...</p>
+      <div className="flex min-h-64 items-center justify-center px-4">
+        <p className="text-center text-xl font-bold text-violet-600">Loading Dashboard...</p>
       </div>
     );
   }
 
   return (
-    <div className="p-4 space-y-8">
+    <div className="min-w-0 space-y-7 p-4 sm:p-5 lg:p-6 xl:space-y-8">
       {/* Welcome */}
       <div>
-        <h1 className="text-2xl font-bold capitalize">Welcome back, {user?.name}! 👋</h1>
-        <p className="text-slate-500 mt-1">Here's what's happening with your projects.</p>
+        <h1 className="break-words text-xl font-bold capitalize sm:text-2xl">Welcome back, {user?.name}! 👋</h1>
+        <p className="mt-1 text-sm text-slate-500 sm:text-base">Here's what's happening with your projects.</p>
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.title} className="border border-slate-200 rounded-xl p-5 flex items-center gap-4 shadow-sm">
-            <div className={`${stat.bg} ${stat.color} p-4 rounded-lg text-xl`}>{stat.icon}</div>
+          <div
+            key={stat.title}
+            className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 p-4 shadow-sm sm:gap-4 sm:p-5">
+            <div className={`${stat.bg} ${stat.color} shrink-0 rounded-lg p-3 text-xl sm:p-4`}>{stat.icon}</div>
 
-            <div>
-              <p className="text-slate-500 text-sm">{stat.title}</p>
+            <div className="min-w-0">
+              <p className="text-sm text-slate-500">{stat.title}</p>
               <h2 className="text-2xl font-bold">{stat.value}</h2>
             </div>
           </div>
@@ -295,55 +292,57 @@ function Dashboard() {
       </div>
 
       {/* Recent Notifications */}
-      <section>
-        <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <section className="min-w-0">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <FaBell className="text-violet-600" />
-            <h2 className="text-xl font-bold">Recent Notifications</h2>
+            <FaBell className="shrink-0 text-violet-600" />
+            <h2 className="text-lg font-bold sm:text-xl">Recent Notifications</h2>
           </div>
 
           <span className="text-sm font-semibold text-violet-600">{unreadNotifications} Unread</span>
         </div>
 
         {recentNotifications.length > 0 ? (
-          <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
             {recentNotifications.map((notification) => (
               <div
                 key={notification._id}
-                className={`p-4 flex items-start gap-3 ${!notification.isRead ? "bg-violet-50/60" : "bg-white"}`}>
-                <div className="bg-violet-100 text-violet-600 p-3 rounded-lg">
+                className={`flex min-w-0 items-start gap-3 p-3 sm:p-4 ${
+                  !notification.isRead ? "bg-violet-50/60" : "bg-white"
+                }`}>
+                <div className="shrink-0 rounded-lg bg-violet-100 p-3 text-violet-600">
                   <FaBell />
                 </div>
 
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{notification.title}</h3>
+                    <h3 className="break-words font-semibold">{notification.title}</h3>
 
                     {!notification.isRead && (
-                      <span className="text-xs bg-violet-100 text-violet-700 px-2 py-1 rounded-full">Unread</span>
+                      <span className="rounded-full bg-violet-100 px-2 py-1 text-xs text-violet-700">Unread</span>
                     )}
                   </div>
 
-                  <p className="text-sm text-slate-600 mt-1">{notification.message}</p>
+                  <p className="mt-1 break-words text-sm text-slate-600">{notification.message}</p>
 
-                  <p className="text-xs text-slate-400 mt-2">{new Date(notification.createdAt).toLocaleString()}</p>
+                  <p className="mt-2 text-xs text-slate-400">{new Date(notification.createdAt).toLocaleString()}</p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-slate-500 border rounded-xl p-6 text-center">No notifications yet.</p>
+          <p className="rounded-xl border p-6 text-center text-slate-500">No notifications yet.</p>
         )}
       </section>
 
       {/* Dashboard Charts */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
+      <section className="min-w-0">
+        <div className="mb-4 flex items-center gap-2">
           <FaChartBar className="text-violet-600" />
-          <h2 className="text-xl font-bold">Task Analytics</h2>
+          <h2 className="text-lg font-bold sm:text-xl">Task Analytics</h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
           <ChartCard title="Tasks by Status" items={statusChartItems} total={tasks.length} />
 
           <ChartCard title="Tasks by Priority" items={priorityChartItems} total={tasks.length} />
@@ -351,32 +350,32 @@ function Dashboard() {
       </section>
 
       {/* Due Date Reminders */}
-      <section>
-        <div className="flex items-center gap-2 mb-4">
+      <section className="min-w-0">
+        <div className="mb-4 flex items-center gap-2">
           <FaCalendar className="text-violet-600" />
-          <h2 className="text-xl font-bold">Due Date Reminders</h2>
+          <h2 className="text-lg font-bold sm:text-xl">Due Date Reminders</h2>
         </div>
 
         {reminderTasks.length > 0 ? (
-          <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
             {reminderTasks.map((task) => {
               const reminder = getReminderStatus(task.dueDate);
 
               return (
-                <div key={task._id} className="p-4 flex flex-wrap justify-between items-center gap-3">
-                  <div>
-                    <h3 className="font-semibold">{task.title}</h3>
+                <div key={task._id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-semibold">{task.title}</h3>
 
-                    <p className="text-sm text-slate-500 mt-1 flex items-center gap-2">
-                      <FaCalendar />
+                    <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+                      <FaCalendar className="shrink-0" />
                       {new Date(task.dueDate).toLocaleDateString()}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 self-start sm:self-center">
                     {reminder.label === "Overdue" && <FaExclamationTriangle className="text-rose-600" />}
 
-                    <span className={`text-xs font-semibold px-3 py-1 rounded-full ${reminder.style}`}>
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${reminder.style}`}>
                       {reminder.label}
                     </span>
                   </div>
@@ -385,24 +384,24 @@ function Dashboard() {
             })}
           </div>
         ) : (
-          <p className="text-slate-500 border rounded-xl p-6 text-center">
+          <p className="rounded-xl border p-6 text-center text-slate-500">
             No upcoming deadlines. You're all caught up!
           </p>
         )}
       </section>
 
       {/* Recent Projects */}
-      <section>
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold">Recent Projects</h2>
+      <section className="min-w-0">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold sm:text-xl">Recent Projects</h2>
 
-          <Link to="/dashboard/projects" className="text-violet-600 flex items-center gap-2 text-sm font-semibold">
+          <Link to="/dashboard/projects" className="flex items-center gap-2 text-sm font-semibold text-violet-600">
             View All <FaArrowRight />
           </Link>
         </div>
 
         {recentProjects.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {recentProjects.map((project) => {
               const projectTasks = tasks.filter(
                 (task) => task.project === project._id || task.project?._id === project._id,
@@ -416,34 +415,33 @@ function Dashboard() {
                 <Link
                   key={project._id}
                   to={`/dashboard/projects/${project._id}`}
-                  className="border border-slate-200 rounded-xl p-4 hover:border-violet-400 hover:shadow-md transition">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="bg-violet-100 text-violet-600 p-3 rounded-lg">
+                  className="min-w-0 rounded-xl border border-slate-200 p-4 transition hover:border-violet-400 hover:shadow-md">
+                  <div className="mb-3 flex min-w-0 items-center gap-3">
+                    <div className="shrink-0 rounded-lg bg-violet-100 p-3 text-violet-600">
                       <FaFolder />
                     </div>
 
-                    <h3 className="font-semibold capitalize line-clamp-1">{project.name}</h3>
+                    <h3 className="line-clamp-1 min-w-0 font-semibold capitalize">{project.name}</h3>
                   </div>
 
-                  <p className="text-sm text-slate-500 line-clamp-2">
+                  <p className="line-clamp-2 break-words text-sm text-slate-500">
                     {project.description || "No description available"}
                   </p>
 
-                  {/* Project Progress */}
                   <div className="mt-4">
-                    <div className="flex justify-between text-sm mb-2">
+                    <div className="mb-2 flex justify-between text-sm">
                       <span className="text-slate-600">Progress</span>
                       <span className="font-semibold text-violet-600">{progress}%</span>
                     </div>
 
-                    <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                       <div
-                        className="h-full bg-violet-600 rounded-full transition-all duration-300"
+                        className="h-full rounded-full bg-violet-600 transition-all duration-300"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
 
-                    <p className="text-xs text-slate-500 mt-2">
+                    <p className="mt-2 text-xs text-slate-500">
                       {completed} of {projectTasks.length} tasks completed
                     </p>
                   </div>
@@ -452,25 +450,25 @@ function Dashboard() {
             })}
           </div>
         ) : (
-          <p className="text-slate-500 border rounded-xl p-6 text-center">No projects created yet.</p>
+          <p className="rounded-xl border p-6 text-center text-slate-500">No projects created yet.</p>
         )}
       </section>
 
       {/* Recent Tasks */}
-      <section>
-        <h2 className="text-xl font-bold mb-4">Recent Tasks</h2>
+      <section className="min-w-0">
+        <h2 className="mb-4 text-lg font-bold sm:text-xl">Recent Tasks</h2>
 
         {recentTasks.length > 0 ? (
-          <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
             {recentTasks.map((task) => (
-              <div key={task._id} className="p-4 flex flex-wrap justify-between items-center gap-3">
-                <div>
-                  <h3 className="font-semibold">{task.title}</h3>
-                  <p className="text-sm text-slate-500 capitalize mt-1">{task.status}</p>
+              <div key={task._id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h3 className="break-words font-semibold">{task.title}</h3>
+                  <p className="mt-1 text-sm capitalize text-slate-500">{task.status}</p>
                 </div>
 
                 <span
-                  className={`text-xs font-semibold px-3 py-1 rounded-full capitalize ${
+                  className={`self-start rounded-full px-3 py-1 text-xs font-semibold capitalize sm:self-center ${
                     task.priority === "high"
                       ? "bg-rose-100 text-rose-600"
                       : task.priority === "medium"
@@ -483,7 +481,7 @@ function Dashboard() {
             ))}
           </div>
         ) : (
-          <p className="text-slate-500 border rounded-xl p-6 text-center">No tasks created yet.</p>
+          <p className="rounded-xl border p-6 text-center text-slate-500">No tasks created yet.</p>
         )}
       </section>
     </div>

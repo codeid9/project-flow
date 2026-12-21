@@ -74,7 +74,7 @@ function Task() {
     }
   }, [token, projectId, search, statusFilter, priorityFilter]);
 
-  // Get available labels
+  // Available labels
   const availableLabels = [...new Set(taskList.flatMap((task) => (task.labels || []).map((label) => label.name)))];
 
   // Filter tasks by label
@@ -147,109 +147,120 @@ function Task() {
     return 0;
   });
 
+  // Task actions
+  const handleTaskCreate = (task) => {
+    setTaskList((prev) => [...prev, task]);
+    setIsModalOpen(false);
+  };
+
+  const handleTaskDelete = (task) => {
+    setTaskList((prev) => prev.filter((t) => t._id !== task._id));
+  };
+
+  const handleTaskUpdate = (task) => {
+    setTaskList((prev) => prev.map((t) => (t._id === task._id ? task : t)));
+  };
+
   return (
-    <div>
+    <div className="w-full min-w-0 p-3 sm:p-4 lg:p-6">
       {/* Search and Filter Toolbar */}
-      <div className="flex justify-between gap-2 mt-8">
-        <SearchBox onsearch={(search) => setSearch(search)} />
-
-        <div ref={filterRef} className="relative">
-          <button
-            className="btn-primary flex items-center h-full gap-2"
-            onClick={() => {
-              setIsFilterOpen((prev) => !prev);
-              setIsSortOpen(false);
-            }}>
-            <FaFilter />
-          </button>
-
-          {isFilterOpen && (
-            <Filter
-              statusFilter={statusFilter}
-              setStatusFilter={setStatusFilter}
-              priorityFilter={priorityFilter}
-              setPriorityFilter={setPriorityFilter}
-              labelFilter={labelFilter}
-              setLabelFilter={setLabelFilter}
-              availableLabels={availableLabels}
-            />
-          )}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3 sm:mt-6">
+        <div className="w-full min-w-0 sm:flex-1">
+          <SearchBox onsearch={(value) => setSearch(value)} />
         </div>
 
-        {/* Sort Button */}
-        <div ref={sortRef} className="relative">
-          <button
-            className="btn-primary flex items-center h-full gap-2"
-            onClick={() => {
-              setIsSortOpen((prev) => !prev);
-              setIsFilterOpen(false);
-            }}>
-            <BiSortAlt2 size={20} />
-          </button>
+        <div className="flex items-center gap-2">
+          {/* Filter Button */}
+          <div ref={filterRef} className="relative flex-1 sm:flex-none">
+            <button
+              className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2"
+              onClick={() => {
+                setIsFilterOpen((prev) => !prev);
+                setIsSortOpen(false);
+              }}>
+              <FaFilter />
+              <span className="sm:hidden">Filter</span>
+            </button>
 
-          {isSortOpen && (
-            <div className="absolute right-0 top-full mt-2 w-60 z-50 rounded-lg shadow-lg border border-slate-300 bg-white p-3">
-              <p className="font-semibold mb-2">Sort By</p>
+            {isFilterOpen && (
+              <Filter
+                statusFilter={statusFilter}
+                setStatusFilter={setStatusFilter}
+                priorityFilter={priorityFilter}
+                setPriorityFilter={setPriorityFilter}
+                labelFilter={labelFilter}
+                setLabelFilter={setLabelFilter}
+                availableLabels={availableLabels}
+              />
+            )}
+          </div>
 
-              <select
-                value={sortBy}
-                onChange={(e) => {
-                  setSortBy(e.target.value);
-                  setIsSortOpen(false);
-                }}
-                className="w-full p-2 rounded-md border border-slate-300 dark:border-slate-600 bg-transparent outline-none">
-                <option value="none">No Sorting</option>
+          {/* Sort Button */}
+          <div ref={sortRef} className="relative flex-1 sm:flex-none">
+            <button
+              className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2"
+              onClick={() => {
+                setIsSortOpen((prev) => !prev);
+                setIsFilterOpen(false);
+              }}>
+              <BiSortAlt2 size={20} />
+              <span className="sm:hidden">Sort</span>
+            </button>
 
-                <optgroup label="Due Date">
-                  <option value="due-asc">Earliest to Latest</option>
-                  <option value="due-desc">Latest to Earliest</option>
-                </optgroup>
+            {isSortOpen && (
+              <div className="absolute right-0 top-full mt-2 w-[min(15rem,calc(100vw-2rem))] z-50 rounded-lg shadow-lg border border-slate-300 bg-white p-3">
+                <p className="font-semibold mb-2">Sort By</p>
 
-                <optgroup label="Priority">
-                  <option value="priority-high">High to Low</option>
-                  <option value="priority-low">Low to High</option>
-                </optgroup>
+                <select
+                  value={sortBy}
+                  onChange={(e) => {
+                    setSortBy(e.target.value);
+                    setIsSortOpen(false);
+                  }}
+                  className="w-full p-2 rounded-md border border-slate-300 dark:border-slate-600 bg-transparent outline-none">
+                  <option value="none">No Sorting</option>
 
-                <optgroup label="Creation Date">
-                  <option value="created-new">Newest to Oldest</option>
-                  <option value="created-old">Oldest to Newest</option>
-                </optgroup>
-              </select>
-            </div>
-          )}
+                  <optgroup label="Due Date">
+                    <option value="due-asc">Earliest to Latest</option>
+                    <option value="due-desc">Latest to Earliest</option>
+                  </optgroup>
+
+                  <optgroup label="Priority">
+                    <option value="priority-high">High to Low</option>
+                    <option value="priority-low">Low to High</option>
+                  </optgroup>
+
+                  <optgroup label="Creation Date">
+                    <option value="created-new">Newest to Oldest</option>
+                    <option value="created-old">Oldest to Newest</option>
+                  </optgroup>
+                </select>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Create Task */}
-      <div className="mt-2">
+      <div className="mt-3">
         <button
           className="btn-primary w-full justify-center flex items-center gap-2"
           onClick={() => setIsModalOpen(true)}>
-          <span>Create</span>
+          <span>Create Task</span>
           <FaPlus />
         </button>
 
-        {isModalOpen && (
-          <TaskModal
-            onclose={() => setIsModalOpen(false)}
-            oncreate={(task) => setTaskList((prev) => [...prev, task])}
-          />
-        )}
+        {isModalOpen && <TaskModal onclose={() => setIsModalOpen(false)} oncreate={handleTaskCreate} />}
       </div>
 
       {/* Task List */}
-      <div className="p-2 mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="mt-5 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
         {sortedTaskList.length > 0 ? (
           sortedTaskList.map((task) => (
-            <TaskCard
-              key={task._id}
-              taskData={task}
-              ondeletetask={(task) => setTaskList((prev) => prev.filter((t) => t._id !== task._id))}
-              onupdate={(task) => setTaskList((prev) => prev.map((t) => (t._id === task._id ? task : t)))}
-            />
+            <TaskCard key={task._id} taskData={task} ondeletetask={handleTaskDelete} onupdate={handleTaskUpdate} />
           ))
         ) : (
-          <p className="text-center">No tasks found!</p>
+          <p className="text-center col-span-full py-8">No tasks found!</p>
         )}
       </div>
     </div>

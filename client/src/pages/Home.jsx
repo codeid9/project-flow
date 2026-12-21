@@ -1,22 +1,246 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import {
+  FaTasks,
+  FaChartLine,
+  FaBell,
+  FaFilter,
+  FaComments,
+  FaCalendarAlt,
+  FaArrowRight,
+  FaCheckCircle,
+  FaRocket,
+} from "react-icons/fa";
+
 function Home() {
   const { token } = useAuth();
+
+  const features = [
+    {
+      icon: <FaTasks />,
+      title: "Task Management",
+      description: "Create, organize and manage your tasks with priorities, labels and due dates.",
+    },
+    {
+      icon: <FaChartLine />,
+      title: "Track Progress",
+      description: "Monitor your projects and visualize your productivity through dashboard charts.",
+    },
+    {
+      icon: <FaBell />,
+      title: "Smart Notifications",
+      description: "Stay updated with task assignments, upcoming deadlines and important activities.",
+    },
+    {
+      icon: <FaFilter />,
+      title: "Search & Filters",
+      description: "Find the tasks you need with powerful search, filters and sorting options.",
+    },
+    {
+      icon: <FaComments />,
+      title: "Task Discussions",
+      description: "Keep conversations and activity history organized with your tasks.",
+    },
+    {
+      icon: <FaCalendarAlt />,
+      title: "Deadline Tracking",
+      description: "Keep track of upcoming deadlines and stay on top of your work.",
+    },
+  ];
+
+  const steps = [
+    {
+      number: "01",
+      title: "Create a Project",
+      description: "Start by creating a project for your work or goals.",
+    },
+    {
+      number: "02",
+      title: "Organize Your Tasks",
+      description: "Add tasks, set priorities and assign due dates.",
+    },
+    {
+      number: "03",
+      title: "Track Your Progress",
+      description: "Monitor progress and keep everything on track.",
+    },
+  ];
+
   return (
-    <div className="thin-scrollbar min-h-[calc(100vh-4rem)] snap-y snap-mandatory scroll-smooth p-4 flex items-center justify-center">
-      <div className="text-center max-w-3xl flex flex-col justify-center items-center gap-4">
-        <p className="rounded-full p-2 border bg-violet-100 border-violet-400 inline">
-          Manage your work. Stay organized.
-        </p>
-        <h1 className="text-3xl font-bold sm:text-4xl">
-          Manage <span className="text-violet-600">Projects.</span>
-          <br className="sm:hidden" /> Get Things <span className="text-violet-600">Done.</span>
-        </h1>
-        <p>ProjectFlow helps you organize projects, manage tasks, and keep track of your work in one simple place.</p>
-        <Link to={`${token ? "/dashboard" : "/register"}`}>
-          <button className="btn-primary">{token ? "Explore Your Workspace" : "Get Started"}</button>
-        </Link>
-      </div>
+    <div className="w-full overflow-hidden bg-white text-gray-900">
+      {/* Hero Section */}
+      <section className="relative px-5 py-20 sm:py-28 lg:py-32">
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full bg-violet-200/40 blur-3xl pointer-events-none" />
+
+        <div className="relative mx-auto max-w-6xl grid lg:grid-cols-2 gap-14 items-center">
+          <div className="text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-medium text-violet-700 mb-6">
+              <FaRocket />
+              Manage your work. Stay organized.
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
+              Manage <span className="text-violet-600">Projects.</span>
+              <br />
+              Get Things <span className="text-violet-600">Done.</span>
+            </h1>
+
+            <p className="mt-6 mx-auto lg:mx-0 max-w-xl text-gray-600 text-base sm:text-lg leading-relaxed">
+              ProjectFlow helps you organize projects, manage tasks, track progress and stay focused on what matters
+              most. Everything you need, in one simple workspace.
+            </p>
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+              <Link
+                to={token ? "/dashboard" : "/register"}
+                className="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3">
+                {token ? "Explore Workspace" : "Get Started"}
+                <FaArrowRight size={14} />
+              </Link>
+
+              <a
+                href="#features"
+                className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-6 py-3 font-medium hover:bg-gray-50 transition">
+                Explore Features
+              </a>
+            </div>
+
+            <div className="mt-8 flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-gray-500">
+              <span className="flex items-center gap-2">
+                <FaCheckCircle className="text-violet-600" />
+                Stay Organized
+              </span>
+              <span className="flex items-center gap-2">
+                <FaCheckCircle className="text-violet-600" />
+                Track Progress
+              </span>
+            </div>
+          </div>
+
+          {/* Dashboard Preview */}
+          <div className="relative">
+            <div className="absolute -inset-4 rounded-3xl bg-violet-200/50 blur-2xl" />
+
+            <div className="relative rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b pb-4">
+                <div>
+                  <p className="font-bold text-lg">Project Overview</p>
+                  <p className="text-xs text-gray-500 mt-1">Your workspace at a glance</p>
+                </div>
+                <span className="rounded-lg bg-violet-100 px-3 py-2 text-xs font-semibold text-violet-700">
+                  Dashboard
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 mt-5">
+                {[
+                  ["Total Projects", "12"],
+                  ["Total Tasks", "48"],
+                  ["Completed", "32"],
+                  ["In Progress", "16"],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+                    <p className="text-xs text-gray-500">{label}</p>
+                    <p className="mt-2 text-2xl font-bold text-violet-700">{value}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 rounded-xl border border-gray-100 p-4">
+                <div className="flex justify-between text-sm">
+                  <span className="font-semibold">Project Progress</span>
+                  <span className="text-violet-600 font-bold">75%</span>
+                </div>
+
+                <div className="mt-3 h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                  <div className="h-full w-3/4 rounded-full bg-violet-600" />
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {["Design Homepage", "Build Dashboard", "Review Tasks"].map((task, index) => (
+                  <div key={task} className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
+                    <FaCheckCircle className={index === 0 ? "text-green-500" : "text-gray-300"} />
+                    <span className="text-sm font-medium">{task}</span>
+                    <span className="ml-auto text-xs text-gray-400">{index === 0 ? "Done" : "Pending"}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="bg-gray-50 px-5 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-sm font-bold uppercase tracking-widest text-violet-600">Features</span>
+            <h2 className="mt-3 text-3xl sm:text-4xl font-bold">Everything you need to stay productive</h2>
+            <p className="mt-4 text-gray-600">
+              Powerful tools to help you plan, organize and manage your work without unnecessary complexity.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="group rounded-2xl border border-gray-200 bg-white p-6 hover:border-violet-300 hover:shadow-lg transition duration-300">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-xl text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition">
+                  {feature.icon}
+                </div>
+
+                <h3 className="mt-5 text-lg font-bold">{feature.title}</h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="px-5 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="text-center">
+            <span className="text-sm font-bold uppercase tracking-widest text-violet-600">Simple Workflow</span>
+            <h2 className="mt-3 text-3xl sm:text-4xl font-bold">Get started in three simple steps</h2>
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
+            {steps.map((step) => (
+              <div key={step.number} className="relative text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-100 text-xl font-bold text-violet-700">
+                  {step.number}
+                </div>
+
+                <h3 className="mt-5 text-xl font-bold">{step.title}</h3>
+
+                <p className="mt-3 text-sm leading-relaxed text-gray-600">{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="px-5 pb-20 sm:pb-24">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-violet-700 px-6 py-14 sm:px-12 sm:py-16 text-center text-white">
+          <h2 className="text-3xl sm:text-4xl font-bold">Ready to get things done?</h2>
+
+          <p className="mx-auto mt-4 max-w-xl text-violet-100">
+            Bring your projects and tasks together. Start organizing your work with ProjectFlow today.
+          </p>
+
+          <Link
+            to={token ? "/dashboard" : "/register"}
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-violet-700 hover:bg-violet-50 transition">
+            {token ? "Go to Dashboard" : "Create Your Account"}
+            <FaArrowRight size={14} />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
