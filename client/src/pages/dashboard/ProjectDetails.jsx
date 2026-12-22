@@ -20,7 +20,6 @@ function ProjectDetails() {
     fetchActivities();
   }, [projectId, token]);
 
-  // Fetch project details
   async function fetchProject() {
     try {
       const res = await fetch(`${API_URL}/project/${projectId}`, {
@@ -39,7 +38,6 @@ function ProjectDetails() {
     }
   }
 
-  // Fetch project activities
   async function fetchActivities() {
     try {
       setActivityLoading(true);
@@ -62,7 +60,6 @@ function ProjectDetails() {
     }
   }
 
-  // Format activity date
   function formatDate(date) {
     return new Date(date).toLocaleString("en-IN", {
       dateStyle: "medium",
@@ -71,21 +68,25 @@ function ProjectDetails() {
   }
 
   return (
-    <div className="px-4 container mx-auto">
+    <div className="px-4 container mx-auto text-gray-900 dark:text-gray-100">
       <div className="w-full flex justify-start py-4">
         <Link to="/dashboard/projects" className="flex items-center btn-primary gap-2 p-2">
           <FaArrowLeft /> Go Back
         </Link>
       </div>
 
-      <div className="flex justify-between items-end gap-2 border-b pb-2 border-slate-400">
+      <div className="flex justify-between items-end gap-2 border-b pb-2 border-slate-300 dark:border-gray-700">
         <div>
           <p className="font-bold text-2xl capitalize">{project?.name}</p>
 
-          {project?.description && <p className="capitalize text-slate-700">{project.description}</p>}
+          {project?.description && (
+            <p className="capitalize text-slate-700 dark:text-gray-400">{project.description}</p>
+          )}
         </div>
 
-        <span className="cursor-pointer text-violet-800 p-2" onClick={() => setIsModalOpen(true)}>
+        <span
+          className="cursor-pointer text-violet-800 dark:text-violet-400 p-2 hover:bg-violet-100 dark:hover:bg-gray-800 rounded transition-colors"
+          onClick={() => setIsModalOpen(true)}>
           <FaPencilAlt size={20} />
         </span>
 
@@ -104,24 +105,26 @@ function ProjectDetails() {
       {/* Activity Timeline */}
       <div className="mt-8 mb-6">
         <div className="flex items-center gap-2 mb-4">
-          <FaHistory className="text-violet-700" size={20} />
+          <FaHistory className="text-violet-700 dark:text-violet-400" size={20} />
           <h2 className="text-xl font-bold">Activity History</h2>
         </div>
 
         {activityLoading ? (
-          <p className="text-slate-500">Loading activities...</p>
+          <p className="text-slate-500 dark:text-gray-400">Loading activities...</p>
         ) : activities.length === 0 ? (
-          <div className="bg-white border rounded-lg p-5 text-center text-slate-500">No activity recorded yet.</div>
+          <div className="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg p-5 text-center text-slate-500 dark:text-gray-400">
+            No activity recorded yet.
+          </div>
         ) : (
-          <div className="border-l-2 border-violet-200 ml-2 space-y-5">
+          <div className="border-l-2 border-violet-200 dark:border-violet-900 ml-2 space-y-5">
             {activities.map((activity) => (
               <div key={activity._id} className="relative pl-6">
-                <span className="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-violet-600 border-2 border-white" />
+                <span className="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-violet-600 border-2 border-white dark:border-gray-950" />
 
-                <div className="bg-white border rounded-lg p-4 shadow-sm">
-                  <p className="font-medium text-slate-800">{activity.description}</p>
+                <div className="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg p-4 shadow-sm dark:shadow-black/20">
+                  <p className="font-medium text-slate-800 dark:text-gray-200">{activity.description}</p>
 
-                  <p className="text-xs text-slate-500 mt-2">{formatDate(activity.createdAt)}</p>
+                  <p className="text-xs text-slate-500 dark:text-gray-400 mt-2">{formatDate(activity.createdAt)}</p>
                 </div>
               </div>
             ))}

@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { FaBars, FaTimes, FaBell, FaCheckDouble } from "react-icons/fa";
+import { FaBars, FaTimes, FaBell, FaCheckDouble, FaMoon, FaSun } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { Link, useLocation } from "react-router-dom";
 import { API_URL } from "../constants";
 
 function Navbar() {
   const { token, user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+
   const notificationRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -15,9 +18,9 @@ function Navbar() {
   const [notifications, setNotifications] = useState([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
 
+  const isDark = theme === "dark";
   const avatar = `/avatar/${user?.avatar || "avatar1.svg"}`;
-
-  const unreadCount = notifications.filter((notification) => !notification.isRead).length;
+  const unreadCount = notifications.filter((item) => !item.isRead).length;
 
   const fetchNotifications = useCallback(async () => {
     if (!token) return;
@@ -26,9 +29,7 @@ function Navbar() {
       setLoadingNotifications(true);
 
       const response = await fetch(`${API_URL}/notifications`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data = await response.json();
@@ -54,17 +55,14 @@ function Navbar() {
     fetchNotifications();
 
     const interval = setInterval(fetchNotifications, 30000);
-
     return () => clearInterval(interval);
   }, [token, fetchNotifications]);
 
-  // Close menus on route change
   useEffect(() => {
     setMenuOpen(false);
     setNotificationOpen(false);
   }, [location.pathname]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleOutsideClick = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
@@ -89,9 +87,7 @@ function Navbar() {
     try {
       const response = await fetch(`${API_URL}/notifications/${notification._id}/read`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data = await response.json();
@@ -112,9 +108,7 @@ function Navbar() {
     try {
       const response = await fetch(`${API_URL}/notifications/read-all`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data = await response.json();
@@ -129,20 +123,32 @@ function Navbar() {
     }
   };
 
-  const toggleNotifications = () => {
-    setNotificationOpen((prev) => !prev);
-    setMenuOpen(false);
-  };
+  const iconButtonClass = `relative flex h-10 w-10 items-center justify-center rounded-xl transition ${
+    isDark ? "text-gray-300 hover:bg-gray-800 hover:text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+  }`;
+
+  const textClass = isDark ? "text-gray-300" : "text-gray-700";
+
+  const renderThemeButton = () => (
+    <button
+      onClick={toggleTheme}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+      title={`Switch to ${isDark ? "light" : "dark"} mode`}
+      className={iconButtonClass}>
+      {isDark ? <FaSun size={18} className="text-yellow-400" /> : <FaMoon size={18} />}
+    </button>
+  );
 
   const renderNotifications = () => (
     <>
-      <div className="flex items-center justify-between border-b p-4">
-        <h3 className="font-semibold text-gray-800">Notifications</h3>
+      <div
+        className={`flex items-center justify-between border-b p-4 ${isDark ? "border-gray-700" : "border-gray-200"}`}>
+        <h3 className={isDark ? "font-semibold text-white" : "font-semibold text-gray-800"}>Notifications</h3>
 
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllRead}
-            className="flex items-center gap-1 text-xs text-violet-600 hover:text-violet-800">
+            className="flex items-center gap-1 text-xs text-violet-500 hover:text-violet-400">
             <FaCheckDouble />
             Mark all read
           </button>
@@ -159,16 +165,20 @@ function Navbar() {
             <button
               key={notification._id}
               onClick={() => handleNotificationClick(notification)}
-              className={`w-full border-b p-4 text-left transition hover:bg-gray-50 ${
-                !notification.isRead ? "bg-violet-50/70" : ""
-              }`}>
+              className={`w-full border-b p-4 text-left transition ${
+                isDark ? "border-gray-700 hover:bg-gray-700" : "border-gray-100 hover:bg-gray-50"
+              } ${!notification.isRead ? (isDark ? "bg-violet-950/40" : "bg-violet-50/70") : ""}`}>
               <div className="flex items-start gap-2">
                 {!notification.isRead && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-600" />}
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-gray-800">{notification.title}</p>
+                  <p className={`text-sm font-semibold ${isDark ? "text-white" : "text-gray-800"}`}>
+                    {notification.title}
+                  </p>
 
-                  <p className="mt-1 break-words text-xs leading-5 text-gray-600">{notification.message}</p>
+                  <p className={`mt-1 break-words text-xs leading-5 ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+                    {notification.message}
+                  </p>
 
                   <p className="mt-2 text-xs text-gray-400">{new Date(notification.createdAt).toLocaleString()}</p>
                 </div>
@@ -181,94 +191,130 @@ function Navbar() {
   );
 
   return (
-    <nav className="sticky top-0 z-50 h-16 border-b border-gray-200 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-full w-full items-center justify-between px-4 sm:px-6 lg:px-8">
+    <nav
+      className={`sticky top-0 z-50 h-16 border-b backdrop-blur-md transition-colors ${
+        isDark ? "border-gray-800 bg-gray-900/95" : "border-gray-200 bg-white/95"
+      }`}>
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <h1 className="shrink-0 text-xl font-bold">
-          <Link to="/">
-            Project <span className="text-violet-600">Flow</span>
-          </Link>
-        </h1>
+        <Link to="/" className="shrink-0 text-xl font-bold tracking-tight">
+          <span className={isDark ? "text-white" : "text-gray-900"}>Project</span>
+          <span className="text-violet-600">Flow</span>
+        </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden items-center gap-6 md:flex">
-          <Link to="/" className="text-sm font-medium text-gray-700 hover:text-violet-600">
+        {/* Desktop Navigation */}
+        <div className="hidden items-center gap-8 md:flex">
+          <Link
+            to="/"
+            className={`text-sm font-medium transition hover:text-violet-500 ${
+              location.pathname === "/" ? "text-violet-600" : textClass
+            }`}>
             Home
           </Link>
 
           {token && (
-            <>
-              <Link to="/dashboard" className="btn-primary">
-                Dashboard
-              </Link>
+            <Link
+              to="/dashboard"
+              className={`text-sm font-medium transition hover:text-violet-500 ${
+                location.pathname.startsWith("/dashboard") ? "text-violet-600" : textClass
+              }`}>
+              Dashboard
+            </Link>
+          )}
+        </div>
 
-              {/* Desktop Notifications */}
+        {/* Desktop Actions */}
+        <div className="hidden items-center gap-2 md:flex">
+          {token ? (
+            <>
               <div className="relative" ref={notificationRef}>
                 <button
-                  onClick={toggleNotifications}
-                  className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100"
+                  onClick={() => {
+                    setNotificationOpen((prev) => !prev);
+                    setMenuOpen(false);
+                  }}
+                  className={iconButtonClass}
                   aria-label="Notifications"
                   aria-expanded={notificationOpen}>
-                  <FaBell size={20} />
+                  <FaBell size={19} />
 
                   {unreadCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-semibold text-white">
+                    <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-semibold text-white">
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
                 </button>
 
                 {notificationOpen && (
-                  <div className="absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+                  <div
+                    className={`absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-xl border shadow-xl ${
+                      isDark ? "border-gray-700 bg-gray-800" : "border-gray-200 bg-white"
+                    }`}>
                     {renderNotifications()}
                   </div>
                 )}
               </div>
 
-              <Link to="/dashboard/profile" className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-gray-50">
+              {renderThemeButton()}
+
+              <Link
+                to="/dashboard/profile"
+                title="My Profile"
+                className={`ml-2 flex items-center gap-2 rounded-xl border px-3 py-1.5 transition ${
+                  isDark ? "border-gray-700 hover:bg-gray-800" : "border-gray-200 hover:bg-gray-50"
+                }`}>
                 <img
                   src={avatar}
-                  alt="Profile avatar"
-                  className="h-9 w-9 rounded-full border border-violet-200 object-cover"
+                  alt="Profile"
+                  className="h-8 w-8 rounded-full border border-violet-300 object-cover"
                 />
 
-                <span className="text-sm font-medium capitalize text-gray-700">{user?.name}</span>
+                <span className={`max-w-28 truncate text-sm font-medium capitalize ${textClass}`}>{user?.name}</span>
               </Link>
             </>
-          )}
+          ) : (
+            <>
+              {renderThemeButton()}
 
-          {!token && (
-            <Link to="/login" className="btn-primary">
-              Login
-            </Link>
+              <Link to="/login" className="btn-primary ml-2">
+                Login
+              </Link>
+            </>
           )}
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-1 md:hidden">
           {token && (
             <div className="relative" ref={notificationRef}>
               <button
-                onClick={toggleNotifications}
-                className="relative rounded-full p-2 text-gray-600 hover:bg-gray-100"
-                aria-label="Notifications"
-                aria-expanded={notificationOpen}>
-                <FaBell size={20} />
+                onClick={() => {
+                  setNotificationOpen((prev) => !prev);
+                  setMenuOpen(false);
+                }}
+                className={iconButtonClass}
+                aria-label="Notifications">
+                <FaBell size={19} />
 
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
+                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
               </button>
 
               {notificationOpen && (
-                <div className="absolute right-0 top-12 z-50 w-[calc(100vw-24px)] max-w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+                <div
+                  className={`absolute right-0 top-12 z-50 w-[calc(100vw-24px)] max-w-80 overflow-hidden rounded-xl border shadow-xl ${
+                    isDark ? "border-gray-700 bg-gray-800" : "border-gray-200 bg-white"
+                  }`}>
                   {renderNotifications()}
                 </div>
               )}
             </div>
           )}
+
+          {renderThemeButton()}
 
           <div ref={menuRef}>
             <button
@@ -276,10 +322,10 @@ function Navbar() {
                 setMenuOpen((prev) => !prev);
                 setNotificationOpen(false);
               }}
-              className="rounded-lg p-2 text-gray-700 hover:bg-gray-100"
+              className={iconButtonClass}
               aria-label="Toggle navigation menu"
               aria-expanded={menuOpen}>
-              {menuOpen ? <FaTimes size={22} /> : <FaBars size={22} />}
+              {menuOpen ? <FaTimes size={21} /> : <FaBars size={21} />}
             </button>
           </div>
         </div>
@@ -289,12 +335,14 @@ function Navbar() {
       {menuOpen && (
         <div
           ref={menuRef}
-          className="absolute right-3 top-full z-50 w-56 rounded-xl border border-gray-200 bg-white p-4 shadow-xl md:hidden">
+          className={`absolute right-3 top-full z-50 w-60 rounded-xl border p-4 shadow-xl md:hidden ${
+            isDark ? "border-gray-700 bg-gray-800" : "border-gray-200 bg-white"
+          }`}>
           <div className="flex flex-col gap-4">
             <Link
               to="/"
               onClick={() => setMenuOpen(false)}
-              className="text-sm font-medium text-gray-700 hover:text-violet-600">
+              className={`text-sm font-medium hover:text-violet-500 ${textClass}`}>
               Home
             </Link>
 
@@ -303,23 +351,33 @@ function Navbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setMenuOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-violet-600">
+                  className={`text-sm font-medium hover:text-violet-500 ${textClass}`}>
                   Dashboard
                 </Link>
 
                 <Link
                   to="/dashboard/projects"
                   onClick={() => setMenuOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-violet-600">
+                  className={`text-sm font-medium hover:text-violet-500 ${textClass}`}>
                   Projects
                 </Link>
 
                 <Link
                   to="/dashboard/profile"
                   onClick={() => setMenuOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-violet-600">
-                  Profile
+                  className={`text-sm font-medium hover:text-violet-500 ${textClass}`}>
+                  My Profile
                 </Link>
+
+                <div
+                  className={`flex items-center gap-3 border-t pt-3 ${isDark ? "border-gray-700" : "border-gray-200"}`}>
+                  <img
+                    src={avatar}
+                    alt="Profile"
+                    className="h-9 w-9 rounded-full border border-violet-300 object-cover"
+                  />
+                  <span className={`truncate text-sm font-medium capitalize ${textClass}`}>{user?.name}</span>
+                </div>
               </>
             )}
 
@@ -327,21 +385,9 @@ function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="text-sm font-medium text-gray-700 hover:text-violet-600">
+                className={`text-sm font-medium hover:text-violet-500 ${textClass}`}>
                 Login
               </Link>
-            )}
-
-            {token && user && (
-              <div className="flex items-center gap-3 border-t pt-3">
-                <img
-                  src={avatar}
-                  alt="Profile avatar"
-                  className="h-10 w-10 rounded-full border border-violet-200 object-cover"
-                />
-
-                <span className="text-sm font-medium capitalize text-gray-700">{user.name}</span>
-              </div>
             )}
           </div>
         </div>

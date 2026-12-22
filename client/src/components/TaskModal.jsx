@@ -15,6 +15,9 @@ const labelColors = {
   slate: "bg-slate-100 text-slate-700",
 };
 
+const inputClass =
+  "w-full p-3 rounded-lg border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 outline-none focus:border-violet-600";
+
 function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) {
   const { token } = useAuth();
   const { projectId } = useParams();
@@ -118,57 +121,81 @@ function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-100 p-4 flex items-center justify-center overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-slate-100/90 dark:bg-gray-950/90 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto">
       <button
-        className="absolute right-4 top-4 hover:text-red-950 hover:bg-red-100 hover:border-red-200 transition-all duration-100 border border-red-50 p-2"
+        className="absolute right-4 top-4 text-gray-700 dark:text-gray-200 hover:text-red-600 hover:bg-red-100 dark:hover:bg-red-950 transition-all duration-100 border border-red-200 dark:border-gray-700 p-2 rounded"
         onClick={onclose}>
         <FaTimes size={30} />
       </button>
 
-      <div className="w-full max-w-lg flex flex-col gap-4 my-12">
+      <div className="w-full max-w-lg flex flex-col gap-4 my-12 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-xl shadow-xl p-5">
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+          {isEdit ? "Update Task" : "Create Task"}
+        </h2>
+
         <input
           type="text"
-          className="form-input"
+          className={inputClass}
           placeholder="Title"
           value={taskData.title}
-          onChange={(e) => setTaskData((prev) => ({ ...prev, title: e.target.value }))}
+          onChange={(e) =>
+            setTaskData((prev) => ({
+              ...prev,
+              title: e.target.value,
+            }))
+          }
           required
         />
 
         <input
           type="date"
-          className="form-input"
+          className={inputClass}
           value={taskData.dueDate}
-          onChange={(e) => setTaskData((prev) => ({ ...prev, dueDate: e.target.value }))}
+          onChange={(e) =>
+            setTaskData((prev) => ({
+              ...prev,
+              dueDate: e.target.value,
+            }))
+          }
         />
 
         <select
-          className="w-full p-2 cursor-pointer outline-none text-violet-950"
+          className={`${inputClass} cursor-pointer`}
           value={taskData.status}
-          onChange={(e) => setTaskData((prev) => ({ ...prev, status: e.target.value }))}>
+          onChange={(e) =>
+            setTaskData((prev) => ({
+              ...prev,
+              status: e.target.value,
+            }))
+          }>
           <option value="todo">Todo</option>
           <option value="in-progress">In-Progress</option>
           <option value="done">Done</option>
         </select>
 
         <select
-          className="w-full p-2 cursor-pointer outline-none text-violet-950"
+          className={`${inputClass} cursor-pointer`}
           value={taskData.priority}
-          onChange={(e) => setTaskData((prev) => ({ ...prev, priority: e.target.value }))}>
+          onChange={(e) =>
+            setTaskData((prev) => ({
+              ...prev,
+              priority: e.target.value,
+            }))
+          }>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
 
         {/* Labels */}
-        <div className="flex flex-col gap-3 border border-slate-200 rounded-lg p-3">
-          <h3 className="font-semibold text-slate-800">Task Labels</h3>
+        <div className="flex flex-col gap-3 border border-slate-200 dark:border-gray-700 rounded-lg p-3">
+          <h3 className="font-semibold text-slate-800 dark:text-gray-200">Task Labels</h3>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               maxLength={30}
-              className="form-input flex-1 min-w-0"
+              className={`${inputClass} flex-1 min-w-0`}
               placeholder="Label name"
               value={labelName}
               onChange={(e) => setLabelName(e.target.value)}
@@ -181,7 +208,7 @@ function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) 
             />
 
             <select
-              className="p-2 rounded border border-slate-300"
+              className="p-2 rounded border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
               value={labelColor}
               onChange={(e) => setLabelColor(e.target.value)}>
               {Object.keys(labelColors).map((color) => (
@@ -193,7 +220,7 @@ function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) 
 
             <button
               type="button"
-              className="px-3 bg-violet-600 text-white rounded hover:bg-violet-700 disabled:opacity-50"
+              className="px-3 py-2 bg-violet-600 text-white rounded hover:bg-violet-700 disabled:opacity-50"
               onClick={addLabel}
               disabled={!labelName.trim() || taskData.labels.length >= 10}>
               Add
@@ -213,7 +240,7 @@ function TaskModal({ isEdit = false, onclose, oncreate, updateData, onupdate }) 
             ))}
           </div>
 
-          <p className="text-xs text-slate-500">Maximum 10 labels per task.</p>
+          <p className="text-xs text-slate-500 dark:text-gray-400">Maximum 10 labels per task.</p>
         </div>
 
         <button className="btn-primary" onClick={() => (isEdit ? handleTaskUpdate(taskData) : handleCreateTask())}>

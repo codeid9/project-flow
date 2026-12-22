@@ -23,7 +23,6 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showComments, setShowComments] = useState(false);
 
-  // Handle task delete
   const handleDeleteTask = async (id) => {
     try {
       const confirmation = confirm("Are you sure Want to delete this task?");
@@ -50,7 +49,7 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
   };
 
   return (
-    <div className="p-4 border border-slate-400 rounded">
+    <div className="p-4 border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-lg transition-colors">
       <div className="flex items-center justify-between flex-wrap">
         <span
           className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${
@@ -64,11 +63,15 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
         </span>
 
         <div className="flex items-center gap-2">
-          <span className="text-violet-700 p-1 cursor-pointer" onClick={() => setIsModalOpen(true)}>
+          <span
+            className="text-violet-700 dark:text-violet-400 p-1 cursor-pointer hover:bg-violet-100 dark:hover:bg-gray-800 rounded"
+            onClick={() => setIsModalOpen(true)}>
             <FaPencilAlt />
           </span>
 
-          <span className="text-red-700 p-1 cursor-pointer" onClick={() => handleDeleteTask(_id)}>
+          <span
+            className="text-red-700 dark:text-red-400 p-1 cursor-pointer hover:bg-red-100 dark:hover:bg-red-950/50 rounded"
+            onClick={() => handleDeleteTask(_id)}>
             <FaTrashAlt />
           </span>
         </div>
@@ -95,11 +98,12 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between">
-        <span className="flex gap-2 text-slate-700 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex gap-2 text-slate-700 dark:text-gray-400 text-xs">
           {dueDate ? (
             <>
-              <FaCalendar /> Due:{dueDate?.split("T")[0]}
+              <FaCalendar />
+              Due: {dueDate?.split("T")[0]}
             </>
           ) : (
             "No Due Date"
@@ -121,7 +125,7 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
       {/* Comments Toggle */}
       <button
         onClick={() => setShowComments((prev) => !prev)}
-        className="flex items-center gap-2 text-sm text-violet-700 mt-4">
+        className="flex items-center gap-2 text-sm text-violet-700 dark:text-violet-400 mt-4 hover:underline">
         <FaRegComment />
         {showComments ? "Hide Comments" : "Comments"}
       </button>

@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useRef } from "react";
 import { API_URL } from "../../constants";
 import { useParams } from "react-router-dom";
@@ -28,7 +29,6 @@ function Task() {
   const filterRef = useRef(null);
   const sortRef = useRef(null);
 
-  // Fetch tasks
   const fetchTasks = async () => {
     try {
       const params = new URLSearchParams();
@@ -67,23 +67,29 @@ function Task() {
     }
   };
 
-  // Fetch when filters change
   useEffect(() => {
     if (token && projectId) {
       fetchTasks();
     }
   }, [token, projectId, search, statusFilter, priorityFilter]);
 
-  // Available labels
-  const availableLabels = [...new Set(taskList.flatMap((task) => (task.labels || []).map((label) => label.name)))];
+  const availableLabels = [
+    ...new Set(
+      taskList.flatMap((task) =>
+        (task.labels || []).map((label) => label.name)
+      )
+    ),
+  ];
 
-  // Filter tasks by label
   const filteredTaskList =
     labelFilter === "all"
       ? taskList
-      : taskList.filter((task) => (task.labels || []).some((label) => label.name === labelFilter));
+      : taskList.filter((task) =>
+          (task.labels || []).some(
+            (label) => label.name === labelFilter
+          )
+        );
 
-  // Outside click and Escape handling
   useEffect(() => {
     if (!isFilterOpen && !isSortOpen) return;
 
@@ -113,7 +119,6 @@ function Task() {
     };
   }, [isFilterOpen, isSortOpen]);
 
-  // Sort tasks
   const sortedTaskList = [...filteredTaskList].sort((a, b) => {
     if (sortBy === "due-asc" || sortBy === "due-desc") {
       if (!a.dueDate) return 1;
@@ -132,7 +137,8 @@ function Task() {
         high: 3,
       };
 
-      const difference = priorityOrder[b.priority] - priorityOrder[a.priority];
+      const difference =
+        priorityOrder[b.priority] - priorityOrder[a.priority];
 
       return sortBy === "priority-high" ? difference : -difference;
     }
@@ -141,28 +147,33 @@ function Task() {
       const dateA = new Date(a.createdAt).getTime();
       const dateB = new Date(b.createdAt).getTime();
 
-      return sortBy === "created-new" ? dateB - dateA : dateA - dateB;
+      return sortBy === "created-new"
+        ? dateB - dateA
+        : dateA - dateB;
     }
 
     return 0;
   });
 
-  // Task actions
   const handleTaskCreate = (task) => {
     setTaskList((prev) => [...prev, task]);
     setIsModalOpen(false);
   };
 
   const handleTaskDelete = (task) => {
-    setTaskList((prev) => prev.filter((t) => t._id !== task._id));
+    setTaskList((prev) =>
+      prev.filter((t) => t._id !== task._id)
+    );
   };
 
   const handleTaskUpdate = (task) => {
-    setTaskList((prev) => prev.map((t) => (t._id === task._id ? task : t)));
+    setTaskList((prev) =>
+      prev.map((t) => (t._id === task._id ? task : t))
+    );
   };
 
   return (
-    <div className="w-full min-w-0 p-3 sm:p-4 lg:p-6">
+    <div className="w-full min-w-0 p-3 sm:p-4 lg:p-6 text-gray-900 dark:text-gray-100">
       {/* Search and Filter Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3 sm:mt-6">
         <div className="w-full min-w-0 sm:flex-1">
@@ -177,7 +188,8 @@ function Task() {
               onClick={() => {
                 setIsFilterOpen((prev) => !prev);
                 setIsSortOpen(false);
-              }}>
+              }}
+            >
               <FaFilter />
               <span className="sm:hidden">Filter</span>
             </button>
@@ -202,13 +214,14 @@ function Task() {
               onClick={() => {
                 setIsSortOpen((prev) => !prev);
                 setIsFilterOpen(false);
-              }}>
+              }}
+            >
               <BiSortAlt2 size={20} />
               <span className="sm:hidden">Sort</span>
             </button>
 
             {isSortOpen && (
-              <div className="absolute right-0 top-full mt-2 w-[min(15rem,calc(100vw-2rem))] z-50 rounded-lg shadow-lg border border-slate-300 bg-white p-3">
+              <div className="absolute right-0 top-full mt-2 w-[min(15rem,calc(100vw-2rem))] z-50 rounded-lg shadow-lg border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-3">
                 <p className="font-semibold mb-2">Sort By</p>
 
                 <select
@@ -217,7 +230,8 @@ function Task() {
                     setSortBy(e.target.value);
                     setIsSortOpen(false);
                   }}
-                  className="w-full p-2 rounded-md border border-slate-300 dark:border-slate-600 bg-transparent outline-none">
+                  className="w-full p-2 rounded-md border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 outline-none"
+                >
                   <option value="none">No Sorting</option>
 
                   <optgroup label="Due Date">
@@ -245,22 +259,35 @@ function Task() {
       <div className="mt-3">
         <button
           className="btn-primary w-full justify-center flex items-center gap-2"
-          onClick={() => setIsModalOpen(true)}>
+          onClick={() => setIsModalOpen(true)}
+        >
           <span>Create Task</span>
           <FaPlus />
         </button>
 
-        {isModalOpen && <TaskModal onclose={() => setIsModalOpen(false)} oncreate={handleTaskCreate} />}
+        {isModalOpen && (
+          <TaskModal
+            onclose={() => setIsModalOpen(false)}
+            oncreate={handleTaskCreate}
+          />
+        )}
       </div>
 
       {/* Task List */}
       <div className="mt-5 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
         {sortedTaskList.length > 0 ? (
           sortedTaskList.map((task) => (
-            <TaskCard key={task._id} taskData={task} ondeletetask={handleTaskDelete} onupdate={handleTaskUpdate} />
+            <TaskCard
+              key={task._id}
+              taskData={task}
+              ondeletetask={handleTaskDelete}
+              onupdate={handleTaskUpdate}
+            />
           ))
         ) : (
-          <p className="text-center col-span-full py-8">No tasks found!</p>
+          <p className="text-center col-span-full py-8 text-gray-500 dark:text-gray-400">
+            No tasks found!
+          </p>
         )}
       </div>
     </div>

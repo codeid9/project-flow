@@ -83,41 +83,45 @@ function TaskComments({ taskId }) {
   }
 
   return (
-    <div className="mt-4 border-t pt-3">
+    <div className="mt-4 border-t border-slate-200 dark:border-gray-700 pt-3">
       <form onSubmit={handleAddComment} className="flex gap-2">
         <input
           type="text"
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
           placeholder="Write a comment..."
-          className="min-w-0 flex-1 border rounded-md px-3 py-2 text-sm outline-none focus:border-violet-500"
+          className="min-w-0 flex-1 border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 rounded-md px-3 py-2 text-sm outline-none focus:border-violet-500"
         />
 
         <button
           type="submit"
           disabled={submitting || !commentText.trim()}
-          className="bg-violet-700 text-white px-3 rounded-md disabled:opacity-50">
+          className="bg-violet-700 hover:bg-violet-800 text-white px-3 rounded-md disabled:opacity-50 transition-colors">
           <FaPaperPlane />
         </button>
       </form>
 
-      {error && <p className="text-red-600 text-xs mt-2">{error}</p>}
+      {error && <p className="text-red-600 dark:text-red-400 text-xs mt-2">{error}</p>}
 
       <div className="mt-4 space-y-3">
         {loading ? (
-          <p className="text-sm text-slate-500">Loading comments...</p>
+          <p className="text-sm text-slate-500 dark:text-gray-400">Loading comments...</p>
         ) : comments.length === 0 ? (
-          <p className="text-sm text-slate-500">No comments yet.</p>
+          <p className="text-sm text-slate-500 dark:text-gray-400">No comments yet.</p>
         ) : (
           comments.map((comment) => (
-            <div key={comment._id} className="bg-slate-50 rounded-md p-3">
+            <div
+              key={comment._id}
+              className="bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-md p-3">
               <div className="flex justify-between gap-2 flex-wrap">
-                <span className="font-semibold text-sm">{comment.user?.name || "Unknown User"}</span>
+                <span className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+                  {comment.user?.name || "Unknown User"}
+                </span>
 
-                <span className="text-xs text-slate-500">{formatDate(comment.createdAt)}</span>
+                <span className="text-xs text-slate-500 dark:text-gray-400">{formatDate(comment.createdAt)}</span>
               </div>
 
-              <p className="text-sm text-slate-700 mt-2 break-words">{comment.text}</p>
+              <p className="text-sm text-slate-700 dark:text-gray-300 mt-2 break-words">{comment.text}</p>
             </div>
           ))
         )}

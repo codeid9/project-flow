@@ -11,90 +11,61 @@ function Sidebar() {
   const location = useLocation();
 
   const navlinks = [
-    {
-      label: "Home",
-      icon: <FaHome size={20} />,
-      path: "/",
-    },
-    {
-      label: "Dashboard",
-      icon: <FaChartLine size={20} />,
-      path: "/dashboard",
-    },
-    {
-      label: "Projects",
-      icon: <FaFolderOpen size={20} />,
-      path: "/dashboard/projects",
-    },
-    {
-      label: "Profile",
-      icon: <FaUser size={20} />,
-      path: "/dashboard/profile",
-    },
+    { label: "Home", icon: <FaHome size={20} />, path: "/" },
+    { label: "Dashboard", icon: <FaChartLine size={20} />, path: "/dashboard" },
+    { label: "Projects", icon: <FaFolderOpen size={20} />, path: "/dashboard/projects" },
+    { label: "Profile", icon: <FaUser size={20} />, path: "/dashboard/profile" },
   ];
 
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 768;
-
       setIsMobileMenu(mobile);
       setIsOpen(!mobile);
     };
 
     handleResize();
-
     window.addEventListener("resize", handleResize);
 
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const isActive = (path) => {
     if (path === "/") return location.pathname === "/";
-    if (path === "/dashboard") {
-      return location.pathname === "/dashboard";
-    }
+    if (path === "/dashboard") return location.pathname === "/dashboard";
 
     return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
   return (
     <>
-      {/* Mobile Menu Button - Always Visible */}
       {isMobileMenu && !isOpen && (
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Open navigation menu"
-          className="fixed top-4 left-4 z-50 flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 text-white shadow-lg hover:bg-violet-700 transition-colors">
+          className="fixed top-4 left-4 z-50 flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600 text-white shadow-lg transition-colors hover:bg-violet-700">
           <FaBars size={20} />
         </button>
       )}
 
-      {/* Mobile Overlay */}
       {isMobileMenu && isOpen && (
         <div onClick={() => setIsOpen(false)} className="fixed inset-0 z-40 bg-black/40 md:hidden" />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
-          fixed md:relative
-          top-0 left-0
-          h-screen
+          fixed md:relative top-0 left-0 h-screen
           flex flex-col
-          border-r border-gray-200
-          bg-white
-          transition-all duration-300
-          z-50
+          border-r border-gray-200 bg-white
+          dark:border-gray-700 dark:bg-gray-900
+          transition-all duration-300 z-50
           ${
             isMobileMenu
               ? `w-64 ${isOpen ? "translate-x-0" : "-translate-x-full"}`
               : `${isOpen ? "w-64" : "w-20"} translate-x-0`
           }
         `}>
-        {/* Top */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b px-4">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 px-4 dark:border-gray-700">
           <Link
             to="/"
             onClick={() => isMobileMenu && setIsOpen(false)}
@@ -103,7 +74,7 @@ function Sidebar() {
               transition-all duration-300
               ${isOpen ? "w-40 opacity-100" : "w-0 opacity-0"}
             `}>
-            <span className="flex gap-1 text-xl font-bold">
+            <span className="flex gap-1 text-xl font-bold text-gray-900 dark:text-white">
               Project <span className="text-violet-600">Flow</span>
             </span>
           </Link>
@@ -111,12 +82,11 @@ function Sidebar() {
           <button
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
-            className="shrink-0 rounded-lg p-2 hover:bg-violet-100 hover:text-violet-700">
+            className="shrink-0 rounded-lg p-2 text-gray-600 transition-colors hover:bg-violet-100 hover:text-violet-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-violet-400">
             {isMobileMenu ? <FaTimes size={20} /> : isOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-3">
           <div className="space-y-2">
             {navlinks.map((navlink) => (
@@ -131,8 +101,8 @@ function Sidebar() {
                   ${isOpen ? "gap-3 px-4" : "justify-center"}
                   ${
                     isActive(navlink.path)
-                      ? "bg-violet-100 text-violet-700 font-semibold"
-                      : "text-gray-700 hover:bg-gray-100"
+                      ? "bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-400"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
                   }
                 `}>
                 {navlink.icon}
@@ -142,15 +112,14 @@ function Sidebar() {
           </div>
         </nav>
 
-        {/* Logout */}
-        <div className="shrink-0 border-t p-3">
+        <div className="shrink-0 border-t border-gray-200 p-3 dark:border-gray-700">
           <button
             onClick={logout}
             title={!isOpen ? "Logout" : ""}
             className={`
               flex w-full items-center rounded-lg py-3
-              text-red-600 hover:bg-red-50
-              transition-colors duration-200
+              text-red-600 transition-colors duration-200
+              hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10
               ${isOpen ? "gap-3 px-4" : "justify-center"}
             `}>
             <FaSignOutAlt size={20} />

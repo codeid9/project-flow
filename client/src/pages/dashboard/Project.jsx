@@ -55,26 +55,26 @@ function Project() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-full">
-        <p className="text-violet-600 font-bold text-2xl sm:text-3xl">Loading...</p>
+      <div className="flex min-h-full items-center justify-center bg-gray-50 dark:bg-gray-950">
+        <p className="text-2xl font-bold text-violet-600 sm:text-3xl">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full min-w-0 p-3 sm:p-4 lg:p-6 flex flex-col gap-4 sm:gap-5">
+    <div className="flex w-full min-w-0 flex-col gap-4 bg-gray-50 p-3 text-gray-900 transition-colors duration-300 dark:bg-gray-950 dark:text-gray-100 sm:gap-5 sm:p-4 lg:p-6">
       {/* Header */}
-      <div className="py-2 border-b">
-        <h1 className="text-xl sm:text-2xl font-semibold">{projectList.length} Projects</h1>
+      <div className="border-b border-gray-200 py-2 dark:border-gray-700">
+        <h1 className="text-xl font-semibold sm:text-2xl">{projectList.length} Projects</h1>
       </div>
 
       {/* Search and Create */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="w-full sm:flex-1 sm:max-w-md min-w-0">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full min-w-0 sm:max-w-md sm:flex-1">
           <SearchBox onsearch={handleSearchProject} placeholder="Search Projects..." />
         </div>
 
-        <button className="btn-primary w-full sm:w-auto shrink-0" onClick={() => setIsModalOpen(true)}>
+        <button className="btn-primary w-full shrink-0 sm:w-auto" onClick={() => setIsModalOpen(true)}>
           Create Project
         </button>
       </div>
@@ -87,13 +87,13 @@ function Project() {
       {/* Project Cards */}
       <div className="w-full min-w-0">
         {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredProjects.map((data) => (
               <ProjectCard key={data._id} data={data} onDelete={handleProjectDelete} />
             ))}
           </div>
         ) : (
-          <p className="text-center py-10 text-sm sm:text-base">
+          <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400 sm:text-base">
             {projectList.length > 0 ? "No matching projects found!" : "Projects not created yet!"}
           </p>
         )}
