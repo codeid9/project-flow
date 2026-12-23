@@ -1,9 +1,11 @@
-import { FaCalendar, FaPencilAlt, FaTrashAlt, FaRegComment } from "react-icons/fa";
+import { FaCalendar, FaPencilAlt, FaTrashAlt, FaRegComment, FaGripVertical } from "react-icons/fa";
 import { API_URL } from "../constants";
 import { useAuth } from "../context/AuthContext";
 import TaskModal from "./TaskModal";
 import TaskComments from "./TaskComments";
 import { useState } from "react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 const labelColors = {
   violet: "bg-violet-100 text-violet-700",
@@ -16,12 +18,26 @@ const labelColors = {
   slate: "bg-slate-100 text-slate-700",
 };
 
-function TaskCard({ taskData, ondeletetask, onupdate }) {
+function TaskCard({ taskData, ondeletetask, onupdate, enableDrag = false }) {
   const { _id, title, status, priority, dueDate, labels = [] } = taskData;
   const { token } = useAuth();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showComments, setShowComments] = useState(false);
+
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: _id,
+    disabled: !enableDrag,
+    data: { status },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+    position: "relative",
+    zIndex: isDragging ? 10 : "auto",
+  };
 
   const handleDeleteTask = async (id) => {
     try {
@@ -49,31 +65,55 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
   };
 
   return (
-    <div className="p-4 border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-lg transition-colors">
-      <div className="flex items-center justify-between flex-wrap">
-        <span
-          className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${
-            status === "todo"
-              ? "bg-slate-100 text-slate-700"
-              : status === "in-progress"
-                ? "bg-blue-100 text-blue-700"
-                : "bg-emerald-100 text-emerald-700"
-          }`}>
-          {status}
-        </span>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`p-4 border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-lg transition-colors ${
+        isDragging ? "shadow-xl ring-2 ring-violet-500" : ""
+      }`}>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          {enableDrag && (
+            <button
+              ref={setActivatorNodeRef}
+              type="button"
+              {...attributes}
+              {...listeners}
+              title="Drag task"
+              aria-label="Drag task"
+              className="touch-none cursor-grab active:cursor-grabbing text-gray-400 hover:text-violet-600 dark:hover:text-violet-400 p-1">
+              <FaGripVertical />
+            </button>
+          )}
+
+          <span
+            className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${
+              status === "todo"
+                ? "bg-slate-100 text-slate-700"
+                : status === "in-progress"
+                  ? "bg-blue-100 text-blue-700"
+                  : "bg-emerald-100 text-emerald-700"
+            }`}>
+            {status}
+          </span>
+        </div>
 
         <div className="flex items-center gap-2">
-          <span
-            className="text-violet-700 dark:text-violet-400 p-1 cursor-pointer hover:bg-violet-100 dark:hover:bg-gray-800 rounded"
+          <button
+            type="button"
+            aria-label="Edit task"
+            className="text-violet-700 dark:text-violet-400 p-1 hover:bg-violet-100 dark:hover:bg-gray-800 rounded"
             onClick={() => setIsModalOpen(true)}>
             <FaPencilAlt />
-          </span>
+          </button>
 
-          <span
-            className="text-red-700 dark:text-red-400 p-1 cursor-pointer hover:bg-red-100 dark:hover:bg-red-950/50 rounded"
+          <button
+            type="button"
+            aria-label="Delete task"
+            className="text-red-700 dark:text-red-400 p-1 hover:bg-red-100 dark:hover:bg-red-950/50 rounded"
             onClick={() => handleDeleteTask(_id)}>
             <FaTrashAlt />
-          </span>
+          </button>
         </div>
 
         {isModalOpen && (
@@ -83,7 +123,6 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
 
       <p className="p-2 capitalize line-clamp-2 font-semibold break-words min-h-16">{title}</p>
 
-      {/* Task Labels */}
       {labels.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-3">
           {labels.map((label, index) => (
@@ -122,8 +161,8 @@ function TaskCard({ taskData, ondeletetask, onupdate }) {
         </span>
       </div>
 
-      {/* Comments Toggle */}
       <button
+        type="button"
         onClick={() => setShowComments((prev) => !prev)}
         className="flex items-center gap-2 text-sm text-violet-700 dark:text-violet-400 mt-4 hover:underline">
         <FaRegComment />
