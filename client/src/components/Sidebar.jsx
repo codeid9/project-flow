@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
-import { FaHome, FaUser, FaSignOutAlt, FaBars, FaTimes, FaChartLine, FaFolderOpen } from "react-icons/fa";
+import {
+  FaHome,
+  FaUser,
+  FaSignOutAlt,
+  FaBars,
+  FaTimes,
+  FaChartLine,
+  FaFolderOpen,
+  FaCalendarAlt,
+} from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import { Link, useLocation } from "react-router-dom";
 
@@ -14,6 +23,7 @@ function Sidebar() {
     { label: "Home", icon: <FaHome size={20} />, path: "/" },
     { label: "Dashboard", icon: <FaChartLine size={20} />, path: "/dashboard" },
     { label: "Projects", icon: <FaFolderOpen size={20} />, path: "/dashboard/projects" },
+    { label: "Calendar", icon: <FaCalendarAlt size={20} />, path: "/dashboard/calendar" },
     { label: "Profile", icon: <FaUser size={20} />, path: "/dashboard/profile" },
   ];
 
