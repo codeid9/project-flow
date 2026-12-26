@@ -9,6 +9,7 @@ import RecentNotifications from "../../components/dashboard/RecentNotifications"
 import DueDateReminders from "../../components/dashboard/DueDateReminders";
 import RecentTasks from "../../components/dashboard/RecentTasks";
 import DashboardStats from "../../components/dashboard/DashboardStats";
+import WeeklyProductivity from "../../components/dashboard/WeeklyProductivity";
 
 function Dashboard() {
   const { user, token } = useAuth();
@@ -144,6 +145,9 @@ function Dashboard() {
 
       {/* Dashboard Statistics */}
       <DashboardStats projects={projects} tasks={tasks} isDark={isDark} />
+
+      {/* Weekly Productivity */}
+      <WeeklyProductivity isDark={isDark} />
 
       {/* Recent Notifications */}
       <RecentNotifications notifications={recentNotifications} unreadCount={unreadNotifications} isDark={isDark} />

@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const taskSchema = new mongoose.Schema(
@@ -23,6 +24,10 @@ const taskSchema = new mongoose.Schema(
       required: true,
     },
     dueDate: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
       type: Date,
       default: null,
     },

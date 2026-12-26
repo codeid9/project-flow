@@ -66,7 +66,6 @@ const checkDueDateNotifications = async (userId, projectId) => {
 
     for (const task of tasks) {
       const isOverdue = task.dueDate < startOfToday;
-
       const type = isOverdue ? "overdue" : "due_reminder";
 
       const existingNotification = await Notification.findOne({
@@ -141,6 +140,7 @@ const createTask = async (req, res) => {
       priority,
       dueDate: parseDate,
       labels: validLabels,
+      completedAt: status === "done" ? new Date() : null,
     });
 
     await logActivity({
@@ -206,6 +206,120 @@ const getTasks = async (req, res) => {
   }
 };
 
+// Weekly Task Analytics
+const getWeeklyAnalytics = async (req, res) => {
+  try {
+    const userProjects = await Project.find({
+      owner: req.user.userId,
+    }).select("_id");
+
+    const projectIds = userProjects.map((project) => project._id);
+
+    // Use UTC calendar days for consistent date grouping.
+    const today = new Date();
+    const endDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1));
+
+    const startDate = new Date(endDate);
+    startDate.setUTCDate(startDate.getUTCDate() - 7);
+
+    const weeklyData = await Task.aggregate([
+      {
+        $match: {
+          project: { $in: projectIds },
+        },
+      },
+      {
+        $facet: {
+          created: [
+            {
+              $match: {
+                createdAt: {
+                  $gte: startDate,
+                  $lt: endDate,
+                },
+              },
+            },
+            {
+              $group: {
+                _id: {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: "$createdAt",
+                    timezone: "UTC",
+                  },
+                },
+                count: { $sum: 1 },
+              },
+            },
+          ],
+          completed: [
+            {
+              $match: {
+                completedAt: {
+                  $gte: startDate,
+                  $lt: endDate,
+                },
+              },
+            },
+            {
+              $group: {
+                _id: {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: "$completedAt",
+                    timezone: "UTC",
+                  },
+                },
+                count: { $sum: 1 },
+              },
+            },
+          ],
+        },
+      },
+    ]);
+
+    const createdMap = new Map(weeklyData[0].created.map((item) => [item._id, item.count]));
+
+    const completedMap = new Map(weeklyData[0].completed.map((item) => [item._id, item.count]));
+
+    const days = [];
+
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(startDate);
+      date.setUTCDate(date.getUTCDate() + i);
+
+      const dateKey = date.toISOString().split("T")[0];
+
+      days.push({
+        date: dateKey,
+        created: createdMap.get(dateKey) || 0,
+        completed: completedMap.get(dateKey) || 0,
+      });
+    }
+
+    const totalCreated = days.reduce((total, day) => total + day.created, 0);
+
+    const totalCompleted = days.reduce((total, day) => total + day.completed, 0);
+
+    const productiveDay = [...days].sort((a, b) => b.completed - a.completed)[0];
+
+    const activeDays = days.filter((day) => day.completed > 0).length;
+
+    res.status(200).json({
+      days,
+      summary: {
+        totalCreated,
+        totalCompleted,
+        dailyAverage: Number((totalCompleted / 7).toFixed(1)),
+        activeDays,
+        mostProductiveDay: productiveDay && productiveDay.completed > 0 ? productiveDay.date : null,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // Update Task
 const updateTask = async (req, res) => {
   try {
@@ -237,6 +351,7 @@ const updateTask = async (req, res) => {
       if (!title.trim()) {
         return res.status(400).json({ message: "Title is required!" });
       }
+
       updateData.title = title.trim();
     }
 
@@ -244,13 +359,21 @@ const updateTask = async (req, res) => {
       if (!["todo", "in-progress", "done"].includes(status)) {
         return res.status(400).json({ message: "Invalid task status." });
       }
+
       updateData.status = status;
+
+      if (status === "done" && existingTask.status !== "done") {
+        updateData.completedAt = new Date();
+      } else if (status !== "done" && existingTask.status === "done") {
+        updateData.completedAt = null;
+      }
     }
 
     if (priority !== undefined) {
       if (!["low", "medium", "high"].includes(priority)) {
         return res.status(400).json({ message: "Invalid task priority." });
       }
+
       updateData.priority = priority;
     }
 
@@ -369,4 +492,4 @@ const deleteTask = async (req, res) => {
   }
 };
 
-export { createTask, getTasks, updateTask, deleteTask };
+export { createTask, getTasks, updateTask, deleteTask, getWeeklyAnalytics };
