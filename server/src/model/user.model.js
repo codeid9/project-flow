@@ -4,7 +4,25 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
+
+    password: {
+      type: String,
+      required: function () {
+        return !this.githubId;
+      },
+    },
+
+    githubId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["local", "github"],
+      default: "local",
+    },
 
     avatar: {
       type: String,

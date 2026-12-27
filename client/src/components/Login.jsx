@@ -1,76 +1,63 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { FaGithub, FaGoogle } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../constants.js";
-import { Link } from "react-router-dom";
 
 function Login() {
-  const { login, token } = useAuth();
+  const { token } = useAuth();
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [searchParams] = useSearchParams();
 
-  function handleChangeInput(e) {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-  }
+  const error = searchParams.get("error");
 
-  async function handleSubmit(e) {
-    try {
-      e.preventDefault();
-      if (!formData.password || !formData.email) return;
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message);
-      }
-
-      login(data.user, data.token);
-      navigate("/dashboard");
-    } catch (error) {
-      alert(error.message);
-    }
-  }
   useEffect(() => {
     if (token) {
-      navigate("/");
+      navigate("/dashboard", { replace: true });
     }
-  }, [token]);
+  }, [token, navigate]);
+
+  const handleGithubLogin = () => {
+    window.location.assign(`${API_URL}/auth/github`);
+  };
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-      <section className="text-center p-4  w-full sm:w-[480px]">
-        <h1 className="text-3xl font-bold">Login User</h1>
-        <form className="flex flex-col gap-2 m-auto py-4 text-black" onSubmit={(e) => handleSubmit(e)}>
-          <input
-            type="email"
-            placeholder="Enter Email"
-            className="form-input"
-            value={formData.email}
-            onChange={handleChangeInput}
-            name="email"
-            required
-          />
-          <input
-            type="password"
-            placeholder="Enter Password"
-            className="form-input"
-            value={formData.password}
-            onChange={handleChangeInput}
-            name="password"
-            required
-          />
-          <input type="submit" value="Login" className="btn-primary" />
-          <Link className="text-violet-800 underline mt-4" to="/register">
-            Don't have an account?
-          </Link>
-        </form>
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
+      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-lg dark:border-slate-700 dark:bg-slate-900">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Welcome to ProjectFlow</h1>
+
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sign in to manage your projects and tasks.</p>
+        </div>
+
+        {error && (
+          <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            {error}
+          </div>
+        )}
+
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={handleGithubLogin}
+            className="flex w-full items-center justify-center gap-3 rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+            <FaGithub size={20} />
+            Continue with GitHub
+          </button>
+
+          <button
+            type="button"
+            disabled
+            className="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-lg border border-slate-200 bg-slate-100 px-5 py-3 font-semibold text-slate-500 opacity-80 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+            <FaGoogle size={19} />
+            Continue with Google
+            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs dark:bg-slate-700">Soon</span>
+          </button>
+        </div>
+
+        <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
+          By continuing, you agree to use ProjectFlow responsibly.
+        </p>
       </section>
     </div>
   );

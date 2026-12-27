@@ -12,6 +12,7 @@ import ProjectDetails from "./pages/dashboard/ProjectDetails";
 import Project from "./pages/dashboard/Project";
 import Calendar from "./pages/dashboard/Calendar";
 import NotFound from "./pages/NotFound";
+import GitHubCallback from "./pages/GitHubCallback";
 
 function App() {
   return (
@@ -22,6 +23,8 @@ function App() {
           <Route element={<Login />} path="/login" />
           <Route element={<Register />} path="/register" />
         </Route>
+
+        <Route path="/auth/callback" element={<GitHubCallback />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />} path="/dashboard">
