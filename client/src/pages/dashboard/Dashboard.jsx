@@ -10,6 +10,7 @@ import DueDateReminders from "../../components/dashboard/DueDateReminders";
 import RecentTasks from "../../components/dashboard/RecentTasks";
 import DashboardStats from "../../components/dashboard/DashboardStats";
 import WeeklyProductivity from "../../components/dashboard/WeeklyProductivity";
+import ProductivityHeatmap from "../../components/dashboard/ProductivityHeatmap";
 
 function Dashboard() {
   const { user, token } = useAuth();
@@ -148,6 +149,9 @@ function Dashboard() {
 
       {/* Weekly Productivity */}
       <WeeklyProductivity isDark={isDark} />
+
+      {/* 30-Day Productivity Heatmap */}
+      <ProductivityHeatmap isDark={isDark} />
 
       {/* Recent Notifications */}
       <RecentNotifications notifications={recentNotifications} unreadCount={unreadNotifications} isDark={isDark} />

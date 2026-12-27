@@ -298,7 +298,6 @@ const getWeeklyAnalytics = async (req, res) => {
     }
 
     const totalCreated = days.reduce((total, day) => total + day.created, 0);
-
     const totalCompleted = days.reduce((total, day) => total + day.completed, 0);
 
     const productiveDay = [...days].sort((a, b) => b.completed - a.completed)[0];
@@ -313,6 +312,81 @@ const getWeeklyAnalytics = async (req, res) => {
         dailyAverage: Number((totalCompleted / 7).toFixed(1)),
         activeDays,
         mostProductiveDay: productiveDay && productiveDay.completed > 0 ? productiveDay.date : null,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 30-Day Productivity Heatmap
+const getMonthlyProductivity = async (req, res) => {
+  try {
+    const userProjects = await Project.find({
+      owner: req.user.userId,
+    }).select("_id");
+
+    const projectIds = userProjects.map((project) => project._id);
+
+    // Use UTC calendar days, matching the weekly analytics endpoint.
+    const today = new Date();
+    const endDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1));
+
+    const startDate = new Date(endDate);
+    startDate.setUTCDate(startDate.getUTCDate() - 30);
+
+    const activity = await Task.aggregate([
+      {
+        $match: {
+          project: { $in: projectIds },
+          completedAt: {
+            $gte: startDate,
+            $lt: endDate,
+          },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$completedAt",
+              timezone: "UTC",
+            },
+          },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    const activityMap = new Map(activity.map((item) => [item._id, item.count]));
+
+    const days = [];
+
+    for (let i = 0; i < 30; i++) {
+      const date = new Date(startDate);
+      date.setUTCDate(date.getUTCDate() + i);
+
+      const dateKey = date.toISOString().split("T")[0];
+
+      days.push({
+        date: dateKey,
+        completed: activityMap.get(dateKey) || 0,
+      });
+    }
+
+    const totalCompleted = days.reduce((total, day) => total + day.completed, 0);
+
+    const activeDays = days.filter((day) => day.completed > 0).length;
+    const maxCount = Math.max(0, ...days.map((day) => day.completed));
+
+    res.status(200).json({
+      days,
+      summary: {
+        totalCompleted,
+        activeDays,
+        maxCount,
       },
     });
   } catch (error) {
@@ -492,4 +566,4 @@ const deleteTask = async (req, res) => {
   }
 };
 
-export { createTask, getTasks, updateTask, deleteTask, getWeeklyAnalytics };
+export { createTask, getTasks, updateTask, deleteTask, getWeeklyAnalytics, getMonthlyProductivity };
