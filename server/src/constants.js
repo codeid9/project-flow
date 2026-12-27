@@ -1,1 +1,1 @@
-export const DB_NAME = "learn-react";
+export const DB_NAME = "project-flow";

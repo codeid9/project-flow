@@ -8,8 +8,12 @@ import {
   FaChartLine,
   FaFolderOpen,
   FaCalendarAlt,
+  FaSun,
+  FaMoon,
 } from "react-icons/fa";
+
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { Link, useLocation } from "react-router-dom";
 
 function Sidebar() {
@@ -17,7 +21,10 @@ function Sidebar() {
   const [isMobileMenu, setIsMobileMenu] = useState(window.innerWidth < 768);
 
   const { logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+
   const location = useLocation();
+  const isDark = theme === "dark";
 
   const navlinks = [
     { label: "Home", icon: <FaHome size={20} />, path: "/" },
@@ -75,6 +82,7 @@ function Sidebar() {
               : `${isOpen ? "w-64" : "w-20"} translate-x-0`
           }
         `}>
+        {/* Sidebar Header */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 px-4 dark:border-gray-700">
           <Link
             to="/"
@@ -97,6 +105,7 @@ function Sidebar() {
           </button>
         </div>
 
+        {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-3">
           <div className="space-y-2">
             {navlinks.map((navlink) => (
@@ -122,7 +131,23 @@ function Sidebar() {
           </div>
         </nav>
 
-        <div className="shrink-0 border-t border-gray-200 p-3 dark:border-gray-700">
+        {/* Theme Toggle + Logout */}
+        <div className="shrink-0 space-y-2 border-t border-gray-200 p-3 dark:border-gray-700">
+          <button
+            onClick={toggleTheme}
+            title={!isOpen ? (isDark ? "Switch to Light Mode" : "Switch to Dark Mode") : ""}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className={`
+              flex w-full items-center rounded-lg py-3
+              text-gray-700 transition-colors duration-200
+              hover:bg-violet-100 hover:text-violet-700
+              dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-violet-400
+              ${isOpen ? "gap-3 px-4" : "justify-center"}
+            `}>
+            {isDark ? <FaSun size={20} /> : <FaMoon size={20} />}
+            {isOpen && <span>{isDark ? "Light Mode" : "Dark Mode"}</span>}
+          </button>
+
           <button
             onClick={logout}
             title={!isOpen ? "Logout" : ""}
